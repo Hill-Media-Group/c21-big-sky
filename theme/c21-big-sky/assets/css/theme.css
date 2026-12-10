@@ -1,0 +1,34 @@
+/* Century 21 Big Sky theme */
+.c21-header { position: sticky; top: 0; z-index: 50; }
+.admin-bar .c21-header { top: 32px; }
+@media (max-width: 782px) { .admin-bar .c21-header { top: 0; position: relative; } }
+.c21-header a { text-decoration: none; }
+.c21-site-title a { color: #fff; }
+.c21-header .wp-block-navigation-item__content:hover { color: var(--wp--preset--color--gold); }
+.c21-nav-cta > a { border: 2px solid var(--wp--preset--color--gold); padding: .45rem 1rem; }
+.c21-nav-cta > a:hover { background: var(--wp--preset--color--gold); color: var(--wp--preset--color--charcoal) !important; }
+
+.c21-hero h1 { max-width: 18ch; }
+.c21-hero .c21-idx { margin-top: 1.5rem; }
+.c21-community-hero .wp-block-post-title { margin-top: .25rem; }
+
+.c21-img-placeholder { aspect-ratio: 4/3; display: grid; place-items: center; background: repeating-linear-gradient(45deg, #efeadf, #efeadf 12px, #f5f2eb 12px, #f5f2eb 24px); color: #6b6455; font-size: .9rem; }
+
+.c21-footer a { color: #fff; }
+.c21-footer a:hover { color: var(--wp--preset--color--gold); }
+.c21-footer .c21-eyebrow { color: var(--wp--preset--color--gold); }
+.c21-footer-links { list-style: none; padding: 0; }
+.c21-footer-links li { margin: .35rem 0; }
+.c21-footer .c21-office h3 { color: #fff; }
+.c21-legal { opacity: .75; }
+
+.c21-draft-note { background: #fff8e1; border-left: 4px solid #d6a300; padding: .6rem .9rem; font-size: .9rem; color: #5c4400; }
+
+/* Forms on dark backgrounds */
+.c21-form-on-dark .ff-el-input--label label, .c21-form-on-dark .ff-el-form-check-label { color: #fff; }
+.c21-form-on-dark .ff-el-form-control { background: #fff; }
+
+.c21-panel h2:first-child { margin-top: 0; }
+.c21-agent__photo img { width: 100%; }
+
+:where(a, button, input, select, textarea, summary):focus-visible { outline: 3px solid var(--wp--preset--color--gold); outline-offset: 2px; }
