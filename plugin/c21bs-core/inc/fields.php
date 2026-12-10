@@ -17,6 +17,8 @@ function c21bs_agent_fields() {
 		'specialties' => array( 'Specialties (comma separated)', 'text', 'Waterfront, Ranch & Land, First-time Buyers' ),
 		'languages'   => array( 'Languages (comma separated)', 'text', 'English' ),
 		'areas'       => array( 'Areas served (comma separated)', 'text', 'Polson, Ronan, Big Arm' ),
+		'interests'   => array( 'Interests and local activities (comma separated, optional)', 'text', 'Fly fishing, Hunting, Boating on Flathead Lake' ),
+		'community'   => array( 'Community ties (optional: years in the area, local groups, what they love about living here)', 'textarea', 'Raised in Polson, coaches youth hockey, has fished the Flathead for 30 years.' ),
 		'website'     => array( 'Personal website', 'url', '' ),
 		'facebook'    => array( 'Facebook URL', 'url', '' ),
 		'instagram'   => array( 'Instagram URL', 'url', '' ),

@@ -78,3 +78,7 @@
 .c21-form .ff-el-input--label label { font-weight: 600; }
 .c21-form .ff-el-form-control { border-radius: 0 !important; padding: .75rem .9rem !important; }
 .c21-mls-disclaimer { font-size: .8rem; opacity: .8; }
+.c21-agent-local { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid rgba(37,37,38,.12); }
+.c21-agent-local__title { font-size: 1.25rem; margin: 0 0 .5rem; }
+.c21-tags { list-style: none; padding: 0; margin: .75rem 0 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+.c21-tags li { background: var(--wp--preset--color--stone, #F8F7F2); border: 1px solid rgba(190,175,135,.6); border-radius: 999px; padding: .25rem .75rem; font-size: .875rem; }

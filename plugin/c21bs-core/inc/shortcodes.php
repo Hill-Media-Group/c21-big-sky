@@ -194,6 +194,23 @@ function c21bs_sc_agent_details() {
 	$out .= $title ? '<p class="c21-agent-details__title">' . esc_html( $title ) . ( $office ? ' &middot; ' . esc_html( ucfirst( $office ) ) . ' Office' : '' ) . '</p>' : '';
 	$out .= '<ul class="c21-list">' . implode( '', $rows ) . '</ul>';
 	$out .= $social ? '<p class="c21-social">' . implode( ' ', $social ) . '</p>' : '';
+
+	// Personal side of the profile: only shown when the agent supplied it.
+	$interests = array_filter( array_map( 'trim', explode( ',', c21bs_meta( $id, 'interests' ) ) ) );
+	$ties      = c21bs_meta( $id, 'community' );
+	if ( $interests || $ties ) {
+		$first = strtok( get_the_title( $id ), ' ' );
+		$out  .= '<div class="c21-agent-local"><h2 class="c21-agent-local__title">Get to know ' . esc_html( $first ) . '</h2>';
+		$out  .= $ties ? wpautop( esc_html( $ties ) ) : '';
+		if ( $interests ) {
+			$out .= '<ul class="c21-tags">';
+			foreach ( $interests as $i ) {
+				$out .= '<li>' . esc_html( $i ) . '</li>';
+			}
+			$out .= '</ul>';
+		}
+		$out .= '</div>';
+	}
 	return $out . '</div>';
 }
 
