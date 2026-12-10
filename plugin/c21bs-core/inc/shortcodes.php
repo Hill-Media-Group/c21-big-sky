@@ -114,10 +114,10 @@ function c21bs_sc_agents( $atts ) {
 	);
 	$meta = array();
 	if ( $atts['office'] ) {
-		$meta[] = array( 'key' => '_c21_office', 'value' => sanitize_key( $atts['office'] ) );
+		$meta[] = array( 'key' => 'c21_office', 'value' => sanitize_key( $atts['office'] ) );
 	}
 	if ( $atts['area'] ) {
-		$meta[] = array( 'key' => '_c21_areas', 'value' => sanitize_text_field( $atts['area'] ), 'compare' => 'LIKE' );
+		$meta[] = array( 'key' => 'c21_areas', 'value' => sanitize_text_field( $atts['area'] ), 'compare' => 'LIKE' );
 	}
 	if ( $meta ) {
 		$args['meta_query'] = $meta;

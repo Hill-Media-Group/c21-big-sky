@@ -32,7 +32,7 @@ class C21BS_CLI {
 			$id = $this->upsert( 'c21_community', $slug, $c['title'], $c['content'], $force, $c['menu_order'], $c['excerpt'] );
 			foreach ( $c['meta'] as $k => $v ) {
 				if ( $force || '' === c21bs_meta( $id, $k ) ) {
-					update_post_meta( $id, '_c21_' . $k, $v );
+					c21bs_update_meta( $id, $k, $v );
 				}
 			}
 			$titles[] = $c['title'];
@@ -43,7 +43,7 @@ class C21BS_CLI {
 		$agent_id = $this->upsert( 'c21_agent', 'sample-agent', 'Sample Agent', $this->agent_placeholder(), $force, 0, '', 'draft' );
 		foreach ( array( 'title' => 'REALTOR®', 'office' => 'polson', 'areas' => 'Polson, Ronan', 'languages' => 'English' ) as $k => $v ) {
 			if ( '' === c21bs_meta( $agent_id, $k ) ) {
-				update_post_meta( $agent_id, '_c21_' . $k, $v );
+				c21bs_update_meta( $agent_id, $k, $v );
 			}
 		}
 		WP_CLI::log( "Sample agent (draft) #{$agent_id}" );
@@ -53,7 +53,7 @@ class C21BS_CLI {
 		foreach ( $this->pages() as $slug => $p ) {
 			$page_ids[ $slug ] = $this->upsert( 'page', $slug, $p['title'], $p['content'], $force, $p['order'] );
 			if ( ! empty( $p['desc'] ) && '' === c21bs_meta( $page_ids[ $slug ], 'meta_description' ) ) {
-				update_post_meta( $page_ids[ $slug ], '_c21_meta_description', $p['desc'] );
+				c21bs_update_meta( $page_ids[ $slug ], 'meta_description', $p['desc'] );
 			}
 			WP_CLI::log( "Page: {$p['title']} (#{$page_ids[ $slug ]})" );
 		}

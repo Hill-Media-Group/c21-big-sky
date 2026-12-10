@@ -1,0 +1,152 @@
+<?php
+/**
+ * Custom fields for agents, communities and per-page SEO, registered with ACF Pro.
+ *
+ * Values are stored as post meta named c21_{key}; c21bs_meta() reads them.
+ */
+defined( 'ABSPATH' ) || exit;
+
+function c21bs_agent_fields() {
+	return array(
+		'title'       => array( 'Job title', 'text', 'e.g. Broker/Owner, REALTOR®' ),
+		'office'      => array( 'Office', 'select', '', array( 'polson' => 'Polson', 'plains' => 'Plains' ) ),
+		'email'       => array( 'Lead email (contact form routes here)', 'email', '' ),
+		'phone'       => array( 'Office phone', 'text', '' ),
+		'mobile'      => array( 'Mobile phone', 'text', '' ),
+		'license'     => array( 'Montana license #', 'text', '' ),
+		'specialties' => array( 'Specialties (comma separated)', 'text', 'Waterfront, Ranch & Land, First-time Buyers' ),
+		'languages'   => array( 'Languages (comma separated)', 'text', 'English' ),
+		'areas'       => array( 'Areas served (comma separated)', 'text', 'Polson, Ronan, Big Arm' ),
+		'website'     => array( 'Personal website', 'url', '' ),
+		'facebook'    => array( 'Facebook URL', 'url', '' ),
+		'instagram'   => array( 'Instagram URL', 'url', '' ),
+		'linkedin'    => array( 'LinkedIn URL', 'url', '' ),
+		'youtube'     => array( 'YouTube URL', 'url', '' ),
+	);
+}
+
+function c21bs_community_fields() {
+	return array(
+		'quick_answer' => array( 'Quick answer (40–60 words, shown at the top and used for AI/answer engines)', 'textarea', 'What is it like to live in this town? Answer in two or three plain sentences.' ),
+		'county'       => array( 'County', 'text', 'Lake County' ),
+		'region'       => array( 'Region', 'text', 'Flathead Lake / Mission Valley' ),
+		'population'   => array( 'Population (with source year)', 'text', '' ),
+		'lat'          => array( 'Latitude', 'text', '' ),
+		'lng'          => array( 'Longitude', 'text', '' ),
+		'mls_url'      => array( 'MLS search link for this town', 'url', '' ),
+		'highlights'   => array( 'At-a-glance facts (one per line, "Label: value")', 'textarea', "Schools: Polson School District\nNearest airport: Glacier Park International (FCA)" ),
+		'faqs'         => array( 'FAQs (blank line between each. Format: Q: question / A: answer)', 'textarea', "Q: Is Polson a good place to live?\nA: ...\n\nQ: How far is Polson from Kalispell?\nA: ..." ),
+	);
+}
+
+function c21bs_seo_fields() {
+	return array(
+		'seo_title'        => array( 'SEO title', 'text', '', null, 70 ),
+		'meta_description' => array( 'Meta description (150–160 characters)', 'textarea', '', null, 200 ),
+	);
+}
+
+/**
+ * Convert the plugin's field definitions to ACF field arrays.
+ */
+function c21bs_acf_fields( $defs ) {
+	$out = array();
+	foreach ( $defs as $key => $f ) {
+		$field = array(
+			'key'         => 'field_c21_' . $key,
+			'name'        => 'c21_' . $key,
+			'label'       => $f[0],
+			'type'        => $f[1],
+			'placeholder' => $f[2] ?? '',
+		);
+		if ( 'select' === $f[1] ) {
+			$field['choices']       = $f[3];
+			$field['allow_null']    = 1;
+			$field['return_format'] = 'value';
+			unset( $field['placeholder'] );
+		}
+		if ( 'textarea' === $f[1] ) {
+			$field['rows']      = 6;
+			$field['new_lines'] = '';
+		}
+		if ( ! empty( $f[4] ) ) {
+			$field['maxlength'] = $f[4];
+		}
+		$out[] = $field;
+	}
+	return $out;
+}
+
+add_action( 'acf/include_fields', function () {
+	if ( ! function_exists( 'acf_add_local_field_group' ) ) {
+		return;
+	}
+	acf_add_local_field_group( array(
+		'key'        => 'group_c21_agent',
+		'title'      => 'Agent Details',
+		'fields'     => c21bs_acf_fields( c21bs_agent_fields() ),
+		'location'   => array( array( array( 'param' => 'post_type', 'operator' => '==', 'value' => 'c21_agent' ) ) ),
+		'position'   => 'normal',
+		'menu_order' => 0,
+	) );
+	acf_add_local_field_group( array(
+		'key'        => 'group_c21_community',
+		'title'      => 'Community Details',
+		'fields'     => c21bs_acf_fields( c21bs_community_fields() ),
+		'location'   => array( array( array( 'param' => 'post_type', 'operator' => '==', 'value' => 'c21_community' ) ) ),
+		'position'   => 'normal',
+		'menu_order' => 0,
+	) );
+	if ( ! c21bs_seo_plugin_active() ) {
+		$location = array();
+		foreach ( array( 'page', 'post', 'c21_agent', 'c21_community' ) as $type ) {
+			$location[] = array( array( 'param' => 'post_type', 'operator' => '==', 'value' => $type ) );
+		}
+		acf_add_local_field_group( array(
+			'key'      => 'group_c21_seo',
+			'title'    => 'Search Appearance',
+			'fields'   => c21bs_acf_fields( c21bs_seo_fields() ),
+			'location' => $location,
+			'position' => 'side',
+		) );
+	}
+} );
+
+/**
+ * Save a field value; uses ACF when active so the field reference is stored too.
+ */
+function c21bs_update_meta( $post_id, $key, $value ) {
+	if ( function_exists( 'update_field' ) ) {
+		return update_field( 'field_c21_' . $key, $value, $post_id );
+	}
+	return update_post_meta( $post_id, 'c21_' . $key, $value );
+}
+
+/**
+ * One-time move of values saved by the old meta boxes (_c21_{key}) to ACF storage.
+ */
+add_action( 'init', function () {
+	if ( (int) get_option( 'c21bs_meta_version', 1 ) >= 2 ) {
+		return;
+	}
+	global $wpdb;
+	$keys = array_keys( c21bs_agent_fields() + c21bs_community_fields() + c21bs_seo_fields() );
+	foreach ( $keys as $key ) {
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT post_id, meta_value FROM {$wpdb->postmeta} WHERE meta_key = %s", '_c21_' . $key ) );
+		foreach ( $rows as $row ) {
+			if ( 0 === strpos( (string) $row->meta_value, 'field_c21_' ) ) {
+				continue;
+			}
+			update_post_meta( $row->post_id, 'c21_' . $key, $row->meta_value );
+			update_post_meta( $row->post_id, '_c21_' . $key, 'field_c21_' . $key );
+		}
+	}
+	update_option( 'c21bs_meta_version', 2 );
+}, 5 );
+
+add_action( 'admin_notices', function () {
+	if ( defined( 'ACF_PRO' ) || ! current_user_can( 'activate_plugins' ) ) {
+		return;
+	}
+	echo '<div class="notice notice-error"><p><strong>Century 21 Big Sky:</strong> Advanced Custom Fields Pro is not active. Agent, community and SEO fields will not show in the editor until it is.</p></div>';
+} );

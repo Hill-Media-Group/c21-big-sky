@@ -42,26 +42,6 @@ function c21bs_register_post_types() {
 		'menu_position' => 21,
 		'supports'      => array( 'title', 'editor', 'thumbnail', 'excerpt', 'page-attributes', 'revisions' ),
 	) );
-
-	// Register meta for REST so the block editor and future tooling can read it.
-	$agent_meta = array( 'title', 'phone', 'mobile', 'email', 'license', 'office', 'specialties', 'languages', 'areas', 'website', 'facebook', 'instagram', 'linkedin', 'youtube' );
-	foreach ( $agent_meta as $key ) {
-		register_post_meta( 'c21_agent', '_c21_' . $key, array(
-			'type'          => 'string',
-			'single'        => true,
-			'show_in_rest'  => false,
-			'auth_callback' => fn() => current_user_can( 'edit_posts' ),
-		) );
-	}
-	$community_meta = array( 'county', 'region', 'population', 'lat', 'lng', 'mls_url', 'quick_answer', 'highlights', 'faqs' );
-	foreach ( $community_meta as $key ) {
-		register_post_meta( 'c21_community', '_c21_' . $key, array(
-			'type'          => 'string',
-			'single'        => true,
-			'show_in_rest'  => false,
-			'auth_callback' => fn() => current_user_can( 'edit_posts' ),
-		) );
-	}
 }
 
 // Archives list in menu order, then title.

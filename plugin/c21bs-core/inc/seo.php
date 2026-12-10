@@ -144,7 +144,7 @@ function c21bs_llms_txt() {
 		}
 		$lines[] = '## ' . $label;
 		foreach ( $posts as $p ) {
-			if ( get_post_meta( $p->ID, '_c21_noindex', true ) ) {
+			if ( get_post_meta( $p->ID, 'c21_noindex', true ) ) {
 				continue;
 			}
 			$desc    = c21bs_meta_description( $p->ID );

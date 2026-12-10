@@ -20,7 +20,7 @@ define( 'C21BS_URL', plugin_dir_url( __FILE__ ) );
 require_once C21BS_DIR . 'inc/helpers.php';
 require_once C21BS_DIR . 'inc/settings.php';
 require_once C21BS_DIR . 'inc/post-types.php';
-require_once C21BS_DIR . 'inc/meta-boxes.php';
+require_once C21BS_DIR . 'inc/fields.php';
 require_once C21BS_DIR . 'inc/shortcodes.php';
 require_once C21BS_DIR . 'inc/forms.php';
 require_once C21BS_DIR . 'inc/seo.php';

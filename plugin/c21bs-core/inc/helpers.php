@@ -5,7 +5,7 @@ defined( 'ABSPATH' ) || exit;
  * Read a post meta value with the plugin prefix.
  */
 function c21bs_meta( $post_id, $key, $default = '' ) {
-	$value = get_post_meta( $post_id, '_c21_' . $key, true );
+	$value = get_post_meta( $post_id, 'c21_' . $key, true );
 	return ( '' === $value || null === $value ) ? $default : $value;
 }
 
