@@ -361,3 +361,8 @@ function c21bs_sc_breadcrumbs() {
 add_filter( 'render_block_core/paragraph', function ( $html ) {
 	return false !== strpos( $html, '[c21_' ) ? do_shortcode( $html ) : $html;
 } );
+
+// Shortcode blocks inside patterns used in templates are not run through do_shortcode by core.
+add_filter( 'render_block_core/shortcode', function ( $html ) {
+	return false !== strpos( $html, '[' ) ? do_shortcode( $html ) : $html;
+} );
