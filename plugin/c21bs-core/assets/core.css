@@ -15,7 +15,7 @@
 .c21-btn:hover, .c21-btn:focus-visible, .c21-form .ff-btn-submit:hover { background: var(--c21-charcoal); color: #fff !important; }
 .c21-link { font-weight: 700; color: var(--c21-gold-dark); text-decoration: none; }
 .c21-link:hover { text-decoration: underline; }
-.c21-eyebrow { text-transform: uppercase; letter-spacing: .14em; font-size: .8rem !important; font-weight: 700; margin-bottom: .25rem; }
+.c21-eyebrow { font-family: var(--wp--preset--font-family--tagline); text-transform: uppercase; letter-spacing: .14em; font-size: .8rem !important; font-weight: 700; margin-bottom: .25rem; }
 
 /* Grids and cards */
 .c21-grid { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); margin-block: 1.5rem; }
