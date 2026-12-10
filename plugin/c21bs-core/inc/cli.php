@@ -2,6 +2,7 @@
 /**
  * wp c21 seed      Build pages, communities, forms, CRM list/tags and settings. Safe to re-run.
  * wp c21 status    Show what is configured.
+ * wp c21 community <slug> [--force-content]   Rebuild one community page from the seed outline.
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -110,6 +111,37 @@ class C21BS_CLI {
 		WP_CLI::success( 'Seed complete.' );
 	}
 
+	/**
+	 * Rebuild one community from the seed outline. Content and meta are only replaced with --force-content.
+	 *
+	 * ## OPTIONS
+	 *
+	 * <slug>
+	 * : Community slug, e.g. polson-mt.
+	 *
+	 * [--force-content]
+	 * : Overwrite the existing content, excerpt and seeded fields.
+	 */
+	public function community( $args, $assoc ) {
+		$all  = $this->communities();
+		$slug = $args[0];
+		if ( empty( $all[ $slug ] ) ) {
+			WP_CLI::error( 'Unknown community: ' . $slug . '. Known: ' . implode( ', ', array_keys( $all ) ) );
+		}
+		$force = ! empty( $assoc['force-content'] );
+		$c     = $all[ $slug ];
+		$id    = $this->upsert( 'c21_community', $slug, $c['title'], $c['content'], $force, $c['menu_order'], $c['excerpt'] );
+		if ( $force && '' !== $c['excerpt'] ) {
+			wp_update_post( array( 'ID' => $id, 'post_excerpt' => $c['excerpt'] ) );
+		}
+		foreach ( $c['meta'] as $k => $v ) {
+			if ( ( $force && '' !== $v ) || '' === c21bs_meta( $id, $k ) ) {
+				c21bs_update_meta( $id, $k, $v );
+			}
+		}
+		WP_CLI::success( "{$c['title']} (#{$id}) " . ( $force ? 'rebuilt.' : 'checked; existing content kept.' ) );
+	}
+
 	public function status() {
 		$s = c21bs_settings();
 		WP_CLI::log( 'Lead form ID: ' . $s['lead_form_id'] );
@@ -183,11 +215,12 @@ class C21BS_CLI {
 				$this->h( 2, 'Schools, services, and getting around' ),
 				$this->p( '[School district, healthcare, shopping, and drive times to nearby towns and the nearest airport.]' ),
 			) );
+			$extra = 'polson' === $slug ? $this->polson() : array();
 			$out[ "{$slug}-mt" ] = array(
 				'title'      => $title,
 				'menu_order' => $order,
-				'excerpt'    => '',
-				'content'    => $content,
+				'excerpt'    => $extra['excerpt'] ?? '',
+				'content'    => $extra['content'] ?? $content,
 				'meta'       => array(
 					'county'       => $county,
 					'region'       => $region,
@@ -195,10 +228,57 @@ class C21BS_CLI {
 					'lng'          => $lng,
 					'quick_answer' => '',
 					'faqs'         => '',
-				),
+				) + ( $extra['meta'] ?? array() ),
 			);
 		}
 		return $out;
+	}
+
+	/**
+	 * Polson page outline. Headings follow docs/keyword-plan.md. Bracketed text is a brief for the
+	 * client-written copy that replaces it.
+	 */
+	private function polson() {
+		$brief = function ( $text ) {
+			return $this->p( '[' . $text . ']' );
+		};
+		$content = implode( "\n\n", array(
+			$this->draft_note( 'Draft outline. Each bracketed brief is replaced with client-approved copy written by our Polson agents. Headings target the searches in the keyword plan.' ),
+			$this->h( 2, 'Polson real estate: what buyers should know' ),
+			$brief( 'Targets: polson mt real estate, homes for sale in polson mt. The kinds of homes in and around Polson: in-town homes, Flathead Lake waterfront, lake-view and acreage. Which neighborhoods and areas buyers ask about, how the lakefront market differs from in town, and anything specific to buying here (wells and septic, lake frontage, land on the Flathead Reservation). No prices that will go stale.' ),
+			$this->h( 2, 'Living in Polson, Montana' ),
+			$brief( 'Targets: polson montana, polson mt, is polson mt a good place to live. Two or three paragraphs: the setting at the south end of Flathead Lake, the pace of life through the seasons, the people, and who is moving here, including people relocating from out of state.' ),
+			$this->h( 2, 'Life on Flathead Lake' ),
+			$brief( 'Targets: flathead lake, flathead lake montana. What having the lake next door means day to day: boating, swimming, fishing, public access and state park units near Polson. Link to the Flathead Lake page once it is built.' ),
+			$this->h( 2, 'Things to do in Polson' ),
+			$brief( 'Targets: things to do in polson mt, things to do in polson. Short intro, then one section per item below in the agents\' own words. Add or remove items to match what they recommend.' ),
+			$this->h( 3, 'Wild Horse Island' ),
+			$brief( 'Target: wild horse island. How to get there and what to expect.' ),
+			$this->h( 3, 'Kerr Dam' ),
+			$brief( 'Target: kerr dam. The overlook and the drive.' ),
+			$this->h( 3, 'Polson Bay Golf Course' ),
+			$brief( 'Target: polson bay golf course.' ),
+			$this->h( 3, 'Flathead cherries' ),
+			$brief( 'Target: flathead cherries. Cherry season and the orchards along the east shore.' ),
+			$this->h( 3, 'The Mission Mountains' ),
+			$brief( 'Target: mission mountains. Hiking and views.' ),
+			$this->h( 3, 'Boating and fishing' ),
+			$brief( 'Targets: flathead lake boat rentals, flathead lake fishing.' ),
+			$this->h( 2, 'Where to eat in Polson' ),
+			$brief( 'Targets: polson mt restaurants, restaurants in polson mt. The agents\' favorite local restaurants, coffee and bakeries, with one line on each.' ),
+			$this->h( 2, 'Schools, healthcare and services' ),
+			$brief( 'School district, hospital and clinics, shopping and everyday services.' ),
+			$this->h( 2, 'Getting to Polson' ),
+			$brief( 'Drive times to Kalispell, Missoula, Ronan and Plains; the nearest airports; winter driving notes.' ),
+		) );
+		return array(
+			'excerpt' => '',
+			'content' => $content,
+			'meta'    => array(
+				'seo_title'        => 'Polson, MT Real Estate & Homes for Sale | Century 21 Big Sky',
+				'meta_description' => 'Search homes for sale in Polson, MT on Flathead Lake, and get the local guide to living in Polson from the Century 21 Big Sky agents who live here.',
+			),
+		);
 	}
 
 	private function agent_placeholder() {

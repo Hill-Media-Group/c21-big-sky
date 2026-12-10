@@ -13,6 +13,10 @@
  * [c21_faqs]                           FAQ accordion for the current post
  * [c21_community_agents]               Agents who serve the current community
  * [c21_community_listings_link]        "View homes for sale in X" button
+ * [c21_community_nav]                  Jump links for the community page sections
+ * [c21_community_homes]                "Homes for sale in X" section with MLS search
+ * [c21_community_map]                  Map of the community (OpenStreetMap, no API key)
+ * [c21_nearby_communities limit=""]    Closest other communities, by distance
  * [c21_office office="polson|plains"]  Office NAP block
  * [c21_offices]                        All offices
  * [c21_breadcrumbs]
@@ -25,7 +29,8 @@ add_action( 'init', function () {
 		'c21_idx_search', 'c21_lead_form', 'c21_agent_form', 'c21_agents', 'c21_communities',
 		'c21_agent_details', 'c21_community_quick_answer', 'c21_community_facts', 'c21_faqs',
 		'c21_community_agents', 'c21_community_listings_link', 'c21_office', 'c21_offices',
-		'c21_breadcrumbs', 'c21_year', 'c21_mls_disclaimer',
+		'c21_breadcrumbs', 'c21_year', 'c21_mls_disclaimer', 'c21_community_nav', 'c21_community_homes',
+		'c21_community_map', 'c21_nearby_communities',
 	);
 	foreach ( $codes as $code ) {
 		add_shortcode( $code, 'c21bs_sc_' . substr( $code, 4 ) );
@@ -383,3 +388,97 @@ add_filter( 'render_block_core/paragraph', function ( $html ) {
 add_filter( 'render_block_core/shortcode', function ( $html ) {
 	return false !== strpos( $html, '[' ) ? do_shortcode( $html ) : $html;
 } );
+
+/* ---------------------------------------------------------------------
+ * Community page sections
+ * ------------------------------------------------------------------- */
+
+function c21bs_community_town( $id ) {
+	return trim( preg_replace( '/,.*$/', '', get_the_title( $id ) ) );
+}
+
+function c21bs_sc_community_nav() {
+	$id    = c21bs_current_id();
+	$town  = c21bs_community_town( $id );
+	$links = array( 'homes' => 'Homes for Sale', 'guide' => 'Living in ' . $town );
+	if ( c21bs_meta( $id, 'lat' ) && c21bs_meta( $id, 'lng' ) ) {
+		$links['map'] = 'Map';
+	}
+	if ( c21bs_parse_faqs( c21bs_meta( $id, 'faqs' ) ) ) {
+		$links['c21-faqs-h'] = 'FAQs';
+	}
+	$links['agents'] = 'Local Agents';
+	$links['nearby'] = 'Nearby Towns';
+	$out = '<nav class="c21-section-nav" aria-label="On this page"><ul>';
+	foreach ( $links as $anchor => $label ) {
+		$out .= '<li><a href="#' . esc_attr( $anchor ) . '">' . esc_html( $label ) . '</a></li>';
+	}
+	return $out . '</ul></nav>';
+}
+
+function c21bs_sc_community_homes() {
+	$id   = c21bs_current_id();
+	$town = c21bs_community_town( $id );
+	return '<section id="homes" class="c21-community-homes" aria-labelledby="homes-h">'
+		. '<h2 id="homes-h">Homes for sale in ' . esc_html( $town ) . ', MT</h2>'
+		. c21bs_sc_idx_search( array( 'mode' => 'quick' ) )
+		. '<p class="c21-community-homes__more">' . c21bs_sc_community_listings_link() . '</p>'
+		. '</section>';
+}
+
+function c21bs_sc_community_map() {
+	$id  = c21bs_current_id();
+	$lat = (float) c21bs_meta( $id, 'lat' );
+	$lng = (float) c21bs_meta( $id, 'lng' );
+	if ( ! $lat || ! $lng ) {
+		return '';
+	}
+	$town = c21bs_community_town( $id );
+	$bbox = implode( ',', array( $lng - 0.12, $lat - 0.06, $lng + 0.12, $lat + 0.06 ) );
+	$src  = add_query_arg( array( 'bbox' => $bbox, 'layer' => 'mapnik', 'marker' => $lat . ',' . $lng ), 'https://www.openstreetmap.org/export/embed.html' );
+	$big  = 'https://www.openstreetmap.org/?mlat=' . $lat . '&mlon=' . $lng . '#map=12/' . $lat . '/' . $lng;
+	return '<section id="map" class="c21-community-map" aria-labelledby="map-h">'
+		. '<h2 id="map-h">Map of ' . esc_html( $town ) . ', Montana</h2>'
+		. '<div class="c21-map"><iframe title="' . esc_attr( 'Map of ' . $town . ', Montana' ) . '" src="' . esc_url( $src ) . '" loading="lazy" referrerpolicy="no-referrer"></iframe></div>'
+		. '<p><a class="c21-link" href="' . esc_url( $big ) . '" target="_blank" rel="noopener">View larger map</a></p>'
+		. '</section>';
+}
+
+function c21bs_sc_nearby_communities( $atts ) {
+	$atts = shortcode_atts( array( 'limit' => 4 ), $atts );
+	$id   = c21bs_current_id();
+	$lat  = (float) c21bs_meta( $id, 'lat' );
+	$lng  = (float) c21bs_meta( $id, 'lng' );
+	$rows = array();
+	foreach ( get_posts( array( 'post_type' => 'c21_community', 'posts_per_page' => 100, 'exclude' => array( $id ), 'no_found_rows' => true ) ) as $p ) {
+		$plat = (float) c21bs_meta( $p->ID, 'lat' );
+		$plng = (float) c21bs_meta( $p->ID, 'lng' );
+		$dist = ( $lat && $plat ) ? c21bs_miles( $lat, $lng, $plat, $plng ) : null;
+		$rows[] = array( 'post' => $p, 'dist' => $dist );
+	}
+	if ( ! $rows ) {
+		return '';
+	}
+	usort( $rows, fn( $a, $b ) => ( $a['dist'] ?? PHP_INT_MAX ) <=> ( $b['dist'] ?? PHP_INT_MAX ) );
+	$rows = array_slice( $rows, 0, (int) $atts['limit'] );
+	$out  = '<section id="nearby" class="c21-nearby" aria-labelledby="nearby-h"><h2 id="nearby-h">Towns near ' . esc_html( c21bs_community_town( $id ) ) . '</h2><ul class="c21-nearby__list">';
+	foreach ( $rows as $r ) {
+		$p      = $r['post'];
+		$county = c21bs_meta( $p->ID, 'county' );
+		$meta   = array_filter( array( $county, null !== $r['dist'] ? 'About ' . round( $r['dist'] ) . ' miles as the crow flies' : '' ) );
+		$out   .= '<li><a href="' . esc_url( get_permalink( $p ) ) . '"><strong>' . esc_html( $p->post_title ) . '</strong>'
+			. ( $meta ? '<span>' . esc_html( implode( ' · ', $meta ) ) . '</span>' : '' ) . '</a></li>';
+	}
+	return $out . '</ul></section>';
+}
+
+/**
+ * Straight-line distance in miles.
+ */
+function c21bs_miles( $lat1, $lng1, $lat2, $lng2 ) {
+	$r    = 3958.8;
+	$dlat = deg2rad( $lat2 - $lat1 );
+	$dlng = deg2rad( $lng2 - $lng1 );
+	$a    = sin( $dlat / 2 ) ** 2 + cos( deg2rad( $lat1 ) ) * cos( deg2rad( $lat2 ) ) * sin( $dlng / 2 ) ** 2;
+	return $r * 2 * atan2( sqrt( $a ), sqrt( 1 - $a ) );
+}

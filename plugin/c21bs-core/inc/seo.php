@@ -41,7 +41,7 @@ add_filter( 'document_title_parts', function ( $parts ) {
 		return $parts;
 	}
 	if ( is_singular( 'c21_community' ) ) {
-		$parts['title'] = get_the_title() . ' Real Estate & Community Guide';
+		$parts['title'] = get_the_title() . ' Real Estate & Homes for Sale';
 	} elseif ( is_singular( 'c21_agent' ) ) {
 		$title          = c21bs_meta( get_queried_object_id(), 'title' );
 		$parts['title'] = get_the_title() . ( $title ? ', ' . $title : '' );
