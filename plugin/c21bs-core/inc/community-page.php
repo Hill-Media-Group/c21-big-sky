@@ -60,8 +60,7 @@ function c21bs_community_office( $id ) {
 	$min  = PHP_INT_MAX;
 	if ( $lat && $lng ) {
 		foreach ( $offices as $o ) {
-			$olat = $o['id'] ? (float) c21bs_meta( $o['id'], 'lat' ) : 0;
-			$olng = $o['id'] ? (float) c21bs_meta( $o['id'], 'lng' ) : 0;
+			list( $olat, $olng ) = c21bs_office_coords( $o );
 			if ( $olat && $olng ) {
 				$d = c21bs_miles( $lat, $lng, $olat, $olng );
 				if ( $d < $min ) {
@@ -72,6 +71,25 @@ function c21bs_community_office( $id ) {
 		}
 	}
 	return $best ? $best : reset( $offices );
+}
+
+/**
+ * Office coordinates: the office's own, else those of the community page for the office's town.
+ *
+ * @return float[] [lat, lng], zeros when unknown.
+ */
+function c21bs_office_coords( $o ) {
+	$lat = $o['id'] ? (float) c21bs_meta( $o['id'], 'lat' ) : 0;
+	$lng = $o['id'] ? (float) c21bs_meta( $o['id'], 'lng' ) : 0;
+	if ( $lat && $lng ) {
+		return array( $lat, $lng );
+	}
+	foreach ( get_posts( array( 'post_type' => 'c21_community', 'posts_per_page' => 100, 'fields' => 'ids', 'no_found_rows' => true ) ) as $cid ) {
+		if ( strtolower( c21bs_community_town( $cid ) ) === strtolower( (string) $o['city'] ) ) {
+			return array( (float) c21bs_meta( $cid, 'lat' ), (float) c21bs_meta( $cid, 'lng' ) );
+		}
+	}
+	return array( 0, 0 );
 }
 
 function c21bs_sc_community_eyebrow() {
