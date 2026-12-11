@@ -162,3 +162,7 @@
 .c21-qa__item { padding: 28px 0; border-top: 1px solid var(--grey-light); display: grid; gap: 10px; }
 .c21-qa__item > * { margin: 0; }
 .c21-qa__item p { color: var(--ink-muted); }
+
+/* Homepage: no root block gap between the utility bar, hero and footer; no default padding on the dark split. */
+.wp-site-blocks > .c21-home, .wp-site-blocks > .c21-home + * { margin-block-start: 0; }
+.c21-plan.has-background { padding: 0 !important; }
