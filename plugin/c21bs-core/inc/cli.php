@@ -360,6 +360,76 @@ class C21BS_CLI {
 		return false;
 	}
 
+	/**
+	 * Import the brand files into the media library, set the site logo and icon,
+	 * and fill empty office details from the approved page designs. Safe to re-run.
+	 *
+	 * ## OPTIONS
+	 *
+	 * [--force]
+	 * : Re-import files that are already in the media library.
+	 *
+	 * @subcommand brand
+	 */
+	public function brand( $args, $assoc ) {
+		require_once ABSPATH . 'wp-admin/includes/media.php';
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+		require_once ABSPATH . 'wp-admin/includes/image.php';
+
+		$force = ! empty( $assoc['force'] );
+		$ids   = get_option( C21BS_BRAND_OPTION, array() );
+		$ids   = is_array( $ids ) ? $ids : array();
+		$dir   = get_theme_file_path( 'assets/images/brand/' );
+
+		foreach ( c21bs_brand_files() as $key => $file ) {
+			list( $name, $alt ) = $file;
+			if ( ! $force && ! empty( $ids[ $key ] ) && get_post( $ids[ $key ] ) ) {
+				WP_CLI::log( "Kept {$key} (#{$ids[ $key ]})" );
+				continue;
+			}
+			if ( ! file_exists( $dir . $name ) ) {
+				WP_CLI::warning( "Missing theme file {$name}" );
+				continue;
+			}
+			$tmp = wp_tempnam( $name );
+			copy( $dir . $name, $tmp );
+			$id = media_handle_sideload( array( 'name' => $name, 'tmp_name' => $tmp ), 0, $alt );
+			if ( is_wp_error( $id ) ) {
+				WP_CLI::warning( "{$key}: " . $id->get_error_message() );
+				continue;
+			}
+			update_post_meta( $id, '_wp_attachment_image_alt', $alt );
+			$ids[ $key ] = $id;
+			WP_CLI::log( "Imported {$key} (#{$id})" );
+		}
+		update_option( C21BS_BRAND_OPTION, $ids, false );
+
+		if ( ! empty( $ids['wordmark-grey'] ) ) {
+			set_theme_mod( 'custom_logo', $ids['wordmark-grey'] );
+		}
+		if ( ! empty( $ids['site-icon'] ) ) {
+			update_option( 'site_icon', $ids['site-icon'] );
+		}
+
+		// Office NAP from the page designs. Only empty fields are filled.
+		$nap = array(
+			'polson' => array( 'name' => 'Century 21 Big Sky Real Estate', 'street' => '119 Anchor Way', 'city' => 'Polson', 'state' => 'MT', 'zip' => '59860', 'phone' => '406-883-5387' ),
+			'plains' => array( 'name' => 'Century 21 Big Sky Real Estate', 'street' => '200 W. Railroad Avenue, Lower Level', 'city' => 'Plains', 'state' => 'MT', 'zip' => '59859', 'phone' => '406-826-2800' ),
+		);
+		$saved = get_option( C21BS_OPTION, array() );
+		$saved = is_array( $saved ) ? $saved : array();
+		$s     = c21bs_settings();
+		foreach ( $nap as $office => $fields ) {
+			foreach ( $fields as $field => $value ) {
+				if ( '' === (string) ( $saved['offices'][ $office ][ $field ] ?? '' ) ) {
+					$s['offices'][ $office ][ $field ] = $value;
+				}
+			}
+		}
+		update_option( C21BS_OPTION, $s );
+		WP_CLI::success( 'Brand assets and office details are set.' );
+	}
+
 	public function status() {
 		$s = c21bs_settings();
 		WP_CLI::log( 'Lead form ID: ' . $s['lead_form_id'] );

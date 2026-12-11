@@ -1,37 +1,31 @@
 /* Century 21 Big Sky Core: component styles. Colors come from the theme's presets with fallbacks. */
 :root {
 	--c21-gold: var(--wp--preset--color--gold, #BEAF87);
-	--c21-gold-dark: var(--wp--preset--color--gold-dark, #7A6A3F);
-	--c21-charcoal: var(--wp--preset--color--charcoal, #252526);
-	--c21-slate: var(--wp--preset--color--slate, #4A4A4D);
-	--c21-stone: var(--wp--preset--color--stone, #F5F2EB);
+	--c21-gold-dark: var(--wp--preset--color--gold-dark, #A19276);
+	--c21-ink: var(--wp--preset--color--ink, #252526);
+	--c21-grey: var(--wp--preset--color--grey, #808285);
+	--c21-ink-muted: rgba(37,37,38,.72);
+	--c21-grey-light: var(--wp--preset--color--grey-light, #E6E7E8);
 }
 .screen-reader-text { position: absolute !important; clip: rect(1px,1px,1px,1px); width: 1px; height: 1px; overflow: hidden; }
 
-.c21-btn, .c21-form .ff-btn-submit {
-	display: inline-block; background: var(--c21-gold); color: var(--c21-charcoal) !important; border: 0; border-radius: 0;
-	padding: .9rem 1.6rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; font-size: .9rem; text-decoration: none; cursor: pointer;
-}
-.c21-btn:hover, .c21-btn:focus-visible, .c21-form .ff-btn-submit:hover { background: var(--c21-charcoal); color: #fff !important; }
-.c21-link { font-weight: 700; color: var(--c21-gold-dark); text-decoration: none; }
-.c21-link:hover { text-decoration: underline; }
-.c21-eyebrow { font-family: var(--wp--preset--font-family--tagline); text-transform: uppercase; letter-spacing: .14em; font-size: .8rem !important; font-weight: 700; margin-bottom: .25rem; }
+/* Buttons, links and eyebrows come from the theme (components.css). */
 
 /* Grids and cards */
 .c21-grid { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); margin-block: 1.5rem; }
 .c21-grid--communities { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
 .c21-grid--offices { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
-.c21-card { background: #fff; border: 1px solid #e6e1d6; display: flex; flex-direction: column; color: var(--c21-charcoal); }
-.c21-card__media { display: block; aspect-ratio: 4/3; overflow: hidden; background: var(--c21-stone); }
+.c21-card { background: #fff; display: flex; flex-direction: column; color: var(--c21-ink); }
+.c21-card__media { display: block; aspect-ratio: 4/3; overflow: hidden; background: var(--c21-grey-light); }
 .c21-agent-card .c21-card__media { aspect-ratio: 4/5; }
 .c21-card__media img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
 .c21-card:hover .c21-card__media img { transform: scale(1.03); }
-.c21-card__placeholder { display: grid; place-items: center; height: 100%; color: var(--c21-slate); font-size: .85rem; }
-.c21-card__body { padding: 1.1rem 1.25rem 1.4rem; display: flex; flex-direction: column; gap: .35rem; }
+.c21-card__placeholder { display: grid; place-items: center; height: 100%; color: var(--c21-ink-muted); font-size: .85rem; }
+.c21-card__body { padding: 1.25rem 0 0; display: flex; flex-direction: column; gap: .35rem; }
 .c21-card__body p { margin: 0; }
-.c21-card__title { margin: 0; font-size: 1.2rem; }
+.c21-card__title { margin: 0; font-family: var(--wp--preset--font-family--display); font-weight: 500; font-size: 1.3125rem; line-height: 1.33; }
 .c21-card__title a { color: inherit; text-decoration: none; }
-.c21-card__meta { color: var(--c21-slate); font-size: .92rem; }
+.c21-card__meta { color: var(--c21-ink-muted); font-size: .92rem; }
 .c21-card__meta a { color: inherit; }
 
 /* MLS search */
@@ -40,33 +34,33 @@
 .c21-admin-note { flex-basis: 100%; background: #fff8e1; color: #5c4400; border-left: 4px solid #d6a300; padding: .5rem .75rem; font-size: .85rem; margin: .5rem 0 0; }
 
 /* Agent page */
-.c21-agent-details__title { color: var(--c21-slate); font-weight: 600; margin-top: 0; }
-.c21-list { list-style: none; padding: 0; margin: 1rem 0; border-top: 1px solid #e6e1d6; }
-.c21-list li { padding: .55rem 0; border-bottom: 1px solid #e6e1d6; }
-.c21-list li span { display: inline-block; min-width: 9rem; font-weight: 700; font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; color: var(--c21-slate); }
+.c21-agent-details__title { color: var(--c21-ink-muted); font-weight: 600; margin-top: 0; }
+.c21-list { list-style: none; padding: 0; margin: 1rem 0; border-top: 1px solid var(--c21-grey-light); }
+.c21-list li { padding: .55rem 0; border-bottom: 1px solid var(--c21-grey-light); }
+.c21-list li span { display: inline-block; min-width: 9rem; font-weight: 700; font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; color: var(--c21-ink-muted); }
 .c21-social a { margin-right: 1rem; font-weight: 600; }
 
 /* Community page */
-.c21-quick-answer { background: var(--c21-stone); border-left: 4px solid var(--c21-gold); padding: 1.25rem 1.5rem; margin-bottom: 2rem; font-size: 1.1rem; }
+.c21-quick-answer { border-top: 2px solid var(--c21-gold); padding: 1.25rem 0 0; margin-bottom: 2rem; font-size: 1.25rem; line-height: 1.6; max-width: 62ch; }
 .c21-quick-answer p { margin: 0; }
-.c21-quick-answer .c21-eyebrow { color: var(--c21-gold-dark); margin-bottom: .4rem; }
+.c21-quick-answer .c21-eyebrow { margin-bottom: .5rem; }
 .c21-facts { width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; font-size: .95rem; }
 .c21-facts caption { text-align: left; font-weight: 800; font-size: 1.15rem; padding-bottom: .5rem; }
-.c21-facts th, .c21-facts td { text-align: left; padding: .55rem .25rem; border-bottom: 1px solid #e6e1d6; vertical-align: top; }
-.c21-facts th { width: 42%; color: var(--c21-slate); font-weight: 600; }
+.c21-facts th, .c21-facts td { text-align: left; padding: .55rem .25rem; border-bottom: 1px solid var(--c21-grey-light); vertical-align: top; }
+.c21-facts th { width: 42%; color: var(--c21-ink-muted); font-weight: 600; }
 
 .c21-faqs { margin-top: 3rem; }
-.c21-faq { border-bottom: 1px solid #e6e1d6; }
+.c21-faq { border-bottom: 1px solid var(--c21-grey-light); }
 .c21-faq summary { cursor: pointer; list-style: none; padding: 1rem 2rem 1rem 0; position: relative; }
 .c21-faq summary::-webkit-details-marker { display: none; }
-.c21-faq summary::after { content: "+"; position: absolute; right: .25rem; top: .8rem; font-size: 1.5rem; color: var(--c21-gold-dark); }
+.c21-faq summary::after { content: "+"; position: absolute; right: .25rem; top: .8rem; font-size: 1.5rem; color: var(--c21-gold-dark); font-family: var(--wp--preset--font-family--condensed); }
 .c21-faq[open] summary::after { content: "–"; }
 .c21-faq summary h3 { display: inline; font-size: 1.1rem; margin: 0; }
 .c21-faq__a { padding-bottom: 1rem; }
 
 /* Breadcrumbs */
-.c21-breadcrumbs ol { list-style: none; display: flex; flex-wrap: wrap; gap: .4rem; padding: 0; margin: 0 0 1rem; font-size: .85rem; color: var(--c21-slate); }
-.c21-breadcrumbs li + li::before { content: "/"; margin-right: .4rem; color: #b5ad99; }
+.c21-breadcrumbs ol { list-style: none; display: flex; flex-wrap: wrap; gap: .4rem; padding: 0; margin: 0 0 1rem; font-size: .85rem; color: var(--c21-ink-muted); }
+.c21-breadcrumbs li + li::before { content: "/"; margin-right: .4rem; color: var(--c21-grey); }
 .c21-breadcrumbs a { color: inherit; }
 
 /* Offices */
@@ -75,33 +69,31 @@
 .c21-office p { margin: .25rem 0; }
 
 /* Forms */
-.c21-form .ff-el-input--label label { font-weight: 600; }
-.c21-form .ff-el-form-control { border-radius: 0 !important; padding: .75rem .9rem !important; }
 .c21-mls-disclaimer { font-size: .8rem; opacity: .8; }
 .c21-agent-local { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid rgba(37,37,38,.12); }
 .c21-agent-local__title { font-size: 1.25rem; margin: 0 0 .5rem; }
 .c21-tags { list-style: none; padding: 0; margin: .75rem 0 0; display: flex; flex-wrap: wrap; gap: .5rem; }
-.c21-tags li { background: var(--wp--preset--color--stone, #F8F7F2); border: 1px solid rgba(190,175,135,.6); border-radius: 999px; padding: .25rem .75rem; font-size: .875rem; }
+.c21-tags li { border: 1px solid var(--c21-grey-light); padding: .3rem .75rem; font-family: var(--wp--preset--font-family--condensed); font-size: .875rem; letter-spacing: .04em; }
 
 /* Community page sections */
 .c21-community-hero__intro { max-width: 44rem; font-size: 1.15rem; }
-.c21-section-nav-wrap { position: sticky; top: 0; z-index: 20; border-bottom: 1px solid #e6e1d6; }
+.c21-section-nav-wrap { position: sticky; top: 0; z-index: 20; border-bottom: 1px solid var(--c21-grey-light); }
 .c21-section-nav ul { display: flex; flex-wrap: wrap; gap: .25rem 1.75rem; list-style: none; margin: 0; padding: .85rem 0; }
-.c21-section-nav a { font-family: var(--wp--preset--font-family--tagline); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; font-size: .9rem; color: var(--c21-charcoal); text-decoration: none; }
+.c21-section-nav a { font-family: var(--wp--preset--font-family--condensed); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; font-size: .9rem; color: var(--c21-ink); text-decoration: none; }
 .c21-section-nav a:hover, .c21-section-nav a:focus-visible { color: var(--c21-gold-dark); }
 #homes, #guide, #map, #agents, #nearby, #c21-faqs-h { scroll-margin-top: 4.5rem; }
-.c21-community-homes { background: var(--c21-charcoal); color: #fff; padding: 2rem; margin: 0 0 3rem; }
+.c21-community-homes { background: var(--c21-ink); color: #fff; padding: 2rem; margin: 0 0 3rem; }
 .c21-community-homes h2 { color: #fff; margin-top: 0; }
-.c21-community-homes .c21-admin-note { color: #f5f2eb; }
+.c21-community-homes .c21-admin-note { color: #5c4400; }
 .c21-community-homes__more { margin: 1rem 0 0; }
 .c21-community-map { margin: 3rem 0; }
-.c21-map { position: relative; aspect-ratio: 16 / 7; background: var(--c21-stone); }
+.c21-map { position: relative; aspect-ratio: 16 / 7; background: var(--c21-grey-light); }
 .c21-map iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .c21-community-agents { margin-top: 3rem; }
 .c21-nearby { margin-top: 3rem; }
 .c21-nearby__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 1rem; }
-.c21-nearby__list a { display: block; padding: 1.1rem 1.25rem; border: 1px solid #e6e1d6; border-top: 3px solid var(--c21-gold); color: var(--c21-charcoal); text-decoration: none; }
-.c21-nearby__list a:hover, .c21-nearby__list a:focus-visible { background: var(--c21-stone); }
-.c21-nearby__list strong { display: block; font-family: var(--wp--preset--font-family--heading); font-size: 1.15rem; }
-.c21-nearby__list span { display: block; color: var(--c21-slate); font-size: .9rem; margin-top: .25rem; }
+.c21-nearby__list a { display: block; padding: 1.1rem 1.25rem; border: 1px solid var(--c21-grey-light); border-top: 3px solid var(--c21-gold); color: var(--c21-ink); text-decoration: none; }
+.c21-nearby__list a:hover, .c21-nearby__list a:focus-visible { background: var(--c21-grey-light); }
+.c21-nearby__list strong { display: block; font-family: var(--wp--preset--font-family--display); font-size: 1.15rem; }
+.c21-nearby__list span { display: block; color: var(--c21-ink-muted); font-size: .9rem; margin-top: .25rem; }
 @media (max-width: 781px) { .c21-map { aspect-ratio: 4 / 3; } .c21-community-homes { padding: 1.5rem; } }

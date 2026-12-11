@@ -1,0 +1,85 @@
+/* Century 21 Big Sky — shared component styles. Values come from tokens.json; fallbacks match it. */
+@import url("https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600&family=Montserrat:wght@400;500;600&display=swap");
+
+.c21 { font-family: var(--font-body, Oakes, Arial, Helvetica, sans-serif); color: var(--ink, #252526); background: var(--white, #ffffff); -webkit-font-smoothing: antialiased; }
+.c21 *, .c21 *::before, .c21 *::after { box-sizing: border-box; }
+
+/* Type helpers */
+.c21-eyebrow { font-family: var(--font-condensed, "Barlow Semi Condensed", Arial, sans-serif); font-size: 13px; line-height: 16px; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-muted, rgba(37,37,38,.72)); margin: 0; }
+.c21-eyebrow--rule::before { content: ""; display: block; width: 48px; height: 2px; background: var(--gold, #beaf87); margin-bottom: 16px; }
+.c21-display { font-family: var(--font-display-extended, "Typold Extended", Montserrat, Arial, sans-serif); font-weight: 500; text-transform: uppercase; letter-spacing: .04em; font-size: 84px; line-height: 88px; margin: 0; }
+.c21-h1 { font-family: var(--font-display, Typold, Montserrat, Arial, sans-serif); font-weight: 400; font-size: 44px; line-height: 52px; margin: 0; letter-spacing: -.005em; }
+.c21-h2 { font-family: var(--font-display, Typold, Montserrat, Arial, sans-serif); font-weight: 400; font-size: 30px; line-height: 38px; margin: 0; }
+.c21-h3 { font-family: var(--font-display, Typold, Montserrat, Arial, sans-serif); font-weight: 500; font-size: 21px; line-height: 28px; margin: 0; }
+.c21-lead { font-size: 20px; line-height: 32px; margin: 0; max-width: 62ch; }
+.c21-body { font-size: 17px; line-height: 28px; margin: 0; max-width: 68ch; }
+.c21-meta { font-family: var(--font-condensed, "Barlow Semi Condensed", Arial, sans-serif); font-size: 15px; line-height: 20px; letter-spacing: .03em; color: var(--ink-muted, rgba(37,37,38,.72)); }
+
+/* Button */
+.c21-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 28px; border: 1px solid transparent; border-radius: 0; font-family: var(--font-condensed, "Barlow Semi Condensed", Arial, sans-serif); font-size: 15px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; text-decoration: none; cursor: pointer; transition: background-color .2s, color .2s, border-color .2s; }
+.c21-btn--primary { background: var(--gold, #beaf87); color: var(--ink, #252526); }
+.c21-btn--primary:hover { background: var(--gold-dark, #a19276); }
+.c21-btn--dark { background: var(--ink, #252526); color: var(--white, #fff); }
+.c21-btn--dark:hover { background: #000; }
+.c21-btn--outline { background: transparent; color: var(--ink, #252526); border-color: var(--ink, #252526); }
+.c21-btn--outline:hover { background: var(--ink, #252526); color: var(--white, #fff); }
+.c21-btn--ghost-light { background: transparent; color: var(--white, #fff); border-color: rgba(255,255,255,.7); }
+.c21-btn--ghost-light:hover { background: var(--white, #fff); color: var(--ink, #252526); }
+.c21-btn:focus-visible, .c21-link:focus-visible { outline: 2px solid var(--focus, #a19276); outline-offset: 3px; }
+.c21-link { font-family: var(--font-condensed, "Barlow Semi Condensed", Arial, sans-serif); font-weight: 600; font-size: 15px; letter-spacing: .16em; text-transform: uppercase; color: var(--ink, #252526); text-decoration: none; border-bottom: 2px solid var(--gold, #beaf87); padding-bottom: 4px; }
+
+/* Header */
+.c21-header { display: flex; align-items: center; justify-content: space-between; gap: 32px; padding: 20px 48px; background: var(--white, #fff); border-bottom: 1px solid var(--grey-light, #e6e7e8); }
+.c21-header--over-photo { background: transparent; border-bottom-color: rgba(255,255,255,.25); }
+.c21-header__logo img { display: block; width: 220px; height: auto; }
+.c21-nav { display: flex; gap: 32px; list-style: none; margin: 0; padding: 0; }
+.c21-nav a { font-family: var(--font-condensed, "Barlow Semi Condensed", Arial, sans-serif); font-size: 15px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: inherit; text-decoration: none; }
+.c21-nav a:hover { color: var(--gold-dark, #a19276); }
+
+/* Photo placeholder (until real photography is dropped in) */
+.c21-photo { position: relative; background: var(--grey-light, #e6e7e8); overflow: hidden; }
+.c21-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.c21-photo__label { position: absolute; left: 16px; bottom: 12px; font-family: var(--font-condensed, "Barlow Semi Condensed", Arial, sans-serif); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-muted, rgba(37,37,38,.72)); }
+
+/* Community card */
+.c21-community { display: block; color: inherit; text-decoration: none; }
+.c21-community .c21-photo { aspect-ratio: 4 / 5; }
+.c21-community__body { padding-top: 20px; display: grid; gap: 8px; }
+.c21-community:hover .c21-h3 { color: var(--gold-dark, #a19276); }
+
+/* Agent card */
+.c21-agent { display: grid; gap: 16px; color: inherit; text-decoration: none; }
+.c21-agent .c21-photo { aspect-ratio: 4 / 5; }
+.c21-agent__role { font-family: var(--font-condensed, "Barlow Semi Condensed", Arial, sans-serif); font-size: 14px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-muted, rgba(37,37,38,.72)); }
+.c21-agent__contact { display: flex; gap: 20px; font-family: var(--font-condensed, "Barlow Semi Condensed", Arial, sans-serif); font-size: 16px; }
+.c21-agent__contact a { color: var(--ink, #252526); text-decoration: none; border-bottom: 1px solid var(--gold, #beaf87); }
+
+/* Guide card */
+.c21-guide { display: grid; grid-template-columns: 56px 1fr; gap: 20px; padding: 28px 0; border-top: 1px solid var(--grey-light, #e6e7e8); color: inherit; text-decoration: none; }
+.c21-guide__num { font-family: var(--font-condensed, "Barlow Semi Condensed", Arial, sans-serif); font-size: 32px; line-height: 32px; color: var(--gold-dark, #a19276); }
+.c21-guide:hover .c21-h3 { text-decoration: underline; text-decoration-color: var(--gold, #beaf87); text-underline-offset: 6px; }
+
+/* Stat band */
+.c21-stats { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--ink, #252526); color: var(--white, #fff); }
+.c21-stat { padding: 40px 32px; border-left: 1px solid rgba(255,255,255,.14); display: grid; gap: 10px; }
+.c21-stat:first-child { border-left: 0; }
+.c21-stat__num { font-family: var(--font-condensed, "Barlow Semi Condensed", Arial, sans-serif); font-size: 56px; line-height: 56px; color: var(--gold, #beaf87); }
+.c21-stat__label { font-family: var(--font-condensed, "Barlow Semi Condensed", Arial, sans-serif); font-size: 14px; letter-spacing: .16em; text-transform: uppercase; color: var(--on-dark-muted, rgba(255,255,255,.74)); }
+
+/* Lead form */
+.c21-form { display: grid; gap: 16px; }
+.c21-field { display: grid; gap: 6px; }
+.c21-field label { font-family: var(--font-condensed, "Barlow Semi Condensed", Arial, sans-serif); font-size: 13px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; }
+.c21-field input, .c21-field select, .c21-field textarea { font: inherit; font-size: 16px; min-height: 48px; padding: 12px 14px; border: 1px solid var(--grey, #808285); border-radius: var(--radius-sm, 2px); background: var(--white, #fff); color: var(--ink, #252526); }
+.c21-field input:focus, .c21-field select:focus, .c21-field textarea:focus { outline: 2px solid var(--focus, #a19276); outline-offset: 1px; border-color: var(--ink, #252526); }
+.c21-check { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; line-height: 22px; }
+.c21-check input { width: 20px; height: 20px; accent-color: var(--ink, #252526); margin-top: 1px; }
+
+/* Footer */
+.c21-footer { background: var(--ink, #252526); color: var(--white, #fff); padding: 64px 48px 32px; }
+.c21-footer__grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 48px; }
+.c21-footer h4 { font-family: var(--font-condensed, "Barlow Semi Condensed", Arial, sans-serif); font-size: 13px; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; color: var(--gold, #beaf87); margin: 0 0 16px; }
+.c21-footer p, .c21-footer li { font-size: 15px; line-height: 24px; color: var(--on-dark-muted, rgba(255,255,255,.74)); margin: 0; }
+.c21-footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.c21-footer a { color: var(--white, #fff); text-decoration: none; }
+.c21-footer__legal { margin-top: 56px; padding-top: 24px; border-top: 1px solid rgba(255,255,255,.14); display: flex; justify-content: space-between; gap: 24px; font-family: var(--font-condensed, "Barlow Semi Condensed", Arial, sans-serif); font-size: 13px; letter-spacing: .04em; color: var(--on-dark-muted, rgba(255,255,255,.74)); }

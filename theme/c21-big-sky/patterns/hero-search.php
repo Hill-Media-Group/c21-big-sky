@@ -6,8 +6,8 @@
  * Inserter: true
  */
 ?>
-<!-- wp:cover {"dimRatio":70,"overlayColor":"charcoal","minHeight":620,"minHeightUnit":"px","isDark":true,"align":"full","className":"c21-hero","layout":{"type":"constrained","contentSize":"1040px"}} -->
-<div class="wp-block-cover alignfull is-dark c21-hero" style="min-height:620px"><span aria-hidden="true" class="wp-block-cover__background has-charcoal-background-color has-background-dim-70 has-background-dim"></span><div class="wp-block-cover__inner-container"><!-- wp:paragraph {"className":"c21-eyebrow","textColor":"gold"} -->
+<!-- wp:cover {"dimRatio":70,"overlayColor":"ink","minHeight":620,"minHeightUnit":"px","isDark":true,"align":"full","className":"c21-hero","layout":{"type":"constrained","contentSize":"1040px"}} -->
+<div class="wp-block-cover alignfull is-dark c21-hero" style="min-height:620px"><span aria-hidden="true" class="wp-block-cover__background has-ink-background-color has-background-dim-70 has-background-dim"></span><div class="wp-block-cover__inner-container"><!-- wp:paragraph {"className":"c21-eyebrow","textColor":"gold"} -->
 <p class="c21-eyebrow has-gold-color has-text-color">Polson · Plains · Hot Springs · Ronan</p>
 <!-- /wp:paragraph -->
 

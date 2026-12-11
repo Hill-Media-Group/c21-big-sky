@@ -6,7 +6,7 @@
 		"useRootPaddingAwareAlignments": true,
 		"layout": {
 			"contentSize": "760px",
-			"wideSize": "1240px"
+			"wideSize": "1280px"
 		},
 		"color": {
 			"defaultPalette": false,
@@ -19,28 +19,23 @@
 				},
 				{
 					"slug": "gold-dark",
-					"name": "Gold (text on light)",
-					"color": "#7A6A3F"
+					"name": "Dark Gold (24px+ text, hover, numerals)",
+					"color": "#A19276"
 				},
 				{
-					"slug": "charcoal",
+					"slug": "ink",
 					"name": "Obsessed Grey",
 					"color": "#252526"
 				},
 				{
-					"slug": "slate",
-					"name": "Slate",
-					"color": "#4A4A4D"
+					"slug": "grey",
+					"name": "Medium Grey (hairlines, 24px+ text)",
+					"color": "#808285"
 				},
 				{
-					"slug": "stone",
-					"name": "Stone",
-					"color": "#F5F2EB"
-				},
-				{
-					"slug": "lake",
-					"name": "Flathead Lake",
-					"color": "#1E3A47"
+					"slug": "grey-light",
+					"name": "Light Grey",
+					"color": "#E6E7E8"
 				},
 				{
 					"slug": "white",
@@ -54,20 +49,45 @@
 			"defaultFontSizes": false,
 			"fontFamilies": [
 				{
-					"slug": "sans",
+					"slug": "body",
 					"name": "Oakes (body)",
-					"fontFamily": "Oakes, \"Oakes Grotesk\", Arial, \"Helvetica Neue\", Helvetica, sans-serif"
+					"fontFamily": "Oakes, \"Oakes Grotesk\", Arial, Helvetica, sans-serif"
 				},
 				{
-					"slug": "heading",
+					"slug": "display",
 					"name": "Typold (headlines)",
-					"fontFamily": "Typold, Arial, \"Helvetica Neue\", Helvetica, sans-serif"
+					"fontFamily": "Typold, Montserrat, Arial, sans-serif",
+					"fontFace": [
+						{
+							"fontFamily": "Montserrat",
+							"fontWeight": "400 600",
+							"fontStyle": "normal",
+							"fontDisplay": "swap",
+							"src": [
+								"file:./assets/fonts/montserrat-variable.woff2"
+							]
+						}
+					]
 				},
 				{
-					"slug": "tagline",
-					"name": "Barlow Semi Condensed (taglines, numbers)",
+					"slug": "display-extended",
+					"name": "Typold Extended (uppercase titles)",
+					"fontFamily": "\"Typold Extended\", Montserrat, Arial, sans-serif"
+				},
+				{
+					"slug": "condensed",
+					"name": "Barlow Semi Condensed (eyebrows, numbers, buttons)",
 					"fontFamily": "\"Barlow Semi Condensed\", \"Arial Narrow\", Arial, sans-serif",
 					"fontFace": [
+						{
+							"fontFamily": "Barlow Semi Condensed",
+							"fontWeight": "400",
+							"fontStyle": "normal",
+							"fontDisplay": "swap",
+							"src": [
+								"file:./assets/fonts/barlow-semi-condensed-400.woff2"
+							]
+						},
 						{
 							"fontFamily": "Barlow Semi Condensed",
 							"fontWeight": "500",
@@ -85,62 +105,54 @@
 							"src": [
 								"file:./assets/fonts/barlow-semi-condensed-600.woff2"
 							]
-						},
-						{
-							"fontFamily": "Barlow Semi Condensed",
-							"fontWeight": "700",
-							"fontStyle": "normal",
-							"fontDisplay": "swap",
-							"src": [
-								"file:./assets/fonts/barlow-semi-condensed-700.woff2"
-							]
 						}
 					]
-				},
-				{
-					"slug": "serif",
-					"name": "Serif Accent",
-					"fontFamily": "Georgia, \"Times New Roman\", serif"
 				}
 			],
 			"fontSizes": [
 				{
 					"slug": "small",
-					"name": "Small",
-					"size": "0.9rem",
+					"name": "Small (15)",
+					"size": "0.9375rem",
 					"fluid": false
 				},
 				{
 					"slug": "medium",
-					"name": "Medium",
+					"name": "Body (17)",
 					"size": "1.0625rem",
 					"fluid": false
 				},
 				{
 					"slug": "large",
-					"name": "Large",
-					"size": "1.375rem",
-					"fluid": {
-						"min": "1.2rem",
-						"max": "1.375rem"
-					}
+					"name": "Body large (20)",
+					"size": "1.25rem",
+					"fluid": false
 				},
 				{
 					"slug": "x-large",
-					"name": "Extra Large",
-					"size": "2.25rem",
+					"name": "Heading 2 (30-34)",
+					"size": "2.125rem",
 					"fluid": {
 						"min": "1.75rem",
-						"max": "2.25rem"
+						"max": "2.125rem"
 					}
 				},
 				{
 					"slug": "xx-large",
-					"name": "Display",
-					"size": "3.5rem",
+					"name": "Heading 1 (44)",
+					"size": "2.75rem",
 					"fluid": {
-						"min": "2.4rem",
-						"max": "3.5rem"
+						"min": "2rem",
+						"max": "2.75rem"
+					}
+				},
+				{
+					"slug": "display",
+					"name": "Display (84)",
+					"size": "5.25rem",
+					"fluid": {
+						"min": "2.75rem",
+						"max": "5.25rem"
 					}
 				}
 			]
@@ -155,28 +167,33 @@
 			"spacingSizes": [
 				{
 					"slug": "20",
-					"name": "XS",
-					"size": "0.5rem"
+					"name": "8",
+					"size": "8px"
 				},
 				{
 					"slug": "30",
-					"name": "S",
-					"size": "1rem"
+					"name": "16",
+					"size": "16px"
 				},
 				{
 					"slug": "40",
-					"name": "M",
-					"size": "1.5rem"
+					"name": "24",
+					"size": "24px"
 				},
 				{
 					"slug": "50",
-					"name": "L",
-					"size": "clamp(2rem, 4vw, 3rem)"
+					"name": "48",
+					"size": "clamp(32px, 4vw, 48px)"
 				},
 				{
 					"slug": "60",
-					"name": "XL",
-					"size": "clamp(3rem, 7vw, 5.5rem)"
+					"name": "96",
+					"size": "clamp(64px, 7vw, 96px)"
+				},
+				{
+					"slug": "70",
+					"name": "144",
+					"size": "clamp(96px, 10vw, 144px)"
 				}
 			]
 		}
@@ -184,12 +201,12 @@
 	"styles": {
 		"color": {
 			"background": "var(--wp--preset--color--white)",
-			"text": "var(--wp--preset--color--charcoal)"
+			"text": "var(--wp--preset--color--ink)"
 		},
 		"typography": {
-			"fontFamily": "var(--wp--preset--font-family--sans)",
+			"fontFamily": "var(--wp--preset--font-family--body)",
 			"fontSize": "var(--wp--preset--font-size--medium)",
-			"lineHeight": "1.65"
+			"lineHeight": "1.647"
 		},
 		"spacing": {
 			"padding": {
@@ -201,66 +218,72 @@
 		"elements": {
 			"link": {
 				"color": {
-					"text": "var(--wp--preset--color--charcoal)"
+					"text": "var(--wp--preset--color--ink)"
 				},
 				"typography": {
 					"textDecoration": "underline"
 				},
 				":hover": {
 					"color": {
-						"text": "var(--wp--preset--color--gold-dark)"
+						"text": "var(--wp--preset--color--ink)"
 					}
 				}
 			},
 			"heading": {
 				"typography": {
-					"fontWeight": "700",
-					"lineHeight": "1.15",
-					"letterSpacing": "0",
-					"fontFamily": "var(--wp--preset--font-family--heading)"
+					"fontFamily": "var(--wp--preset--font-family--display)",
+					"fontWeight": "400",
+					"lineHeight": "1.2",
+					"letterSpacing": "-0.005em"
 				}
 			},
 			"h1": {
 				"typography": {
-					"fontSize": "var(--wp--preset--font-size--xx-large)"
+					"fontSize": "var(--wp--preset--font-size--xx-large)",
+					"lineHeight": "1.18"
 				}
 			},
 			"h2": {
 				"typography": {
-					"fontSize": "var(--wp--preset--font-size--x-large)"
+					"fontSize": "var(--wp--preset--font-size--x-large)",
+					"lineHeight": "1.24"
 				}
 			},
 			"h3": {
 				"typography": {
-					"fontSize": "var(--wp--preset--font-size--large)"
+					"fontSize": "1.3125rem",
+					"fontWeight": "500",
+					"lineHeight": "1.33"
 				}
 			},
 			"button": {
 				"color": {
 					"background": "var(--wp--preset--color--gold)",
-					"text": "var(--wp--preset--color--charcoal)"
+					"text": "var(--wp--preset--color--ink)"
 				},
 				"border": {
 					"radius": "0"
 				},
 				"typography": {
-					"fontWeight": "700",
+					"fontFamily": "var(--wp--preset--font-family--condensed)",
+					"fontWeight": "600",
 					"textTransform": "uppercase",
-					"letterSpacing": "0.06em",
-					"fontSize": "0.9rem"
+					"letterSpacing": "0.16em",
+					"fontSize": "0.9375rem",
+					"lineHeight": "1.2"
 				},
 				"spacing": {
 					"padding": {
-						"top": "0.9rem",
-						"bottom": "0.9rem",
-						"left": "1.6rem",
-						"right": "1.6rem"
+						"top": "15px",
+						"bottom": "15px",
+						"left": "28px",
+						"right": "28px"
 					}
 				},
 				":hover": {
 					"color": {
-						"background": "var(--wp--preset--color--charcoal)",
-						"text": "var(--wp--preset--color--white)"
+						"background": "var(--wp--preset--color--gold-dark)",
+						"text": "var(--wp--preset--color--ink)"
 					}
 				}
 			}
@@ -268,14 +291,11 @@
 		"blocks": {
 			"core/navigation": {
 				"typography": {
-					"fontSize": "0.95rem",
-					"fontWeight": "600"
-				}
-			},
-			"core/site-title": {
-				"typography": {
-					"fontWeight": "800",
-					"fontSize": "1.25rem"
+					"fontFamily": "var(--wp--preset--font-family--condensed)",
+					"fontSize": "0.9375rem",
+					"fontWeight": "500",
+					"textTransform": "uppercase",
+					"letterSpacing": "0.14em"
 				}
 			}
 		}

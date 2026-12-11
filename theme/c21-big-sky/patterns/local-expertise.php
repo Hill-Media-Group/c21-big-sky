@@ -6,8 +6,8 @@
  * Inserter: true
  */
 ?>
-<!-- wp:group {"align":"full","backgroundColor":"charcoal","textColor":"white","style":{"spacing":{"padding":{"top":"var:preset|spacing|60","bottom":"var:preset|spacing|60"}}},"layout":{"type":"constrained","contentSize":"1240px"}} -->
-<div class="wp-block-group alignfull has-white-color has-charcoal-background-color has-text-color has-background" style="padding-top:var(--wp--preset--spacing--60);padding-bottom:var(--wp--preset--spacing--60)"><!-- wp:paragraph {"className":"c21-eyebrow","textColor":"gold"} -->
+<!-- wp:group {"align":"full","backgroundColor":"ink","textColor":"white","style":{"spacing":{"padding":{"top":"var:preset|spacing|60","bottom":"var:preset|spacing|60"}}},"layout":{"type":"constrained","contentSize":"1240px"}} -->
+<div class="wp-block-group alignfull has-white-color has-ink-background-color has-text-color has-background" style="padding-top:var(--wp--preset--spacing--60);padding-bottom:var(--wp--preset--spacing--60)"><!-- wp:paragraph {"className":"c21-eyebrow","textColor":"gold"} -->
 <p class="c21-eyebrow has-gold-color has-text-color">Local Expertise</p>
 <!-- /wp:paragraph -->
 <!-- wp:heading {"textColor":"white"} -->
