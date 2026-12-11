@@ -1,24 +1,44 @@
 <!-- wp:template-part {"slug":"header","tagName":"header","area":"header"} /-->
 
-<!-- wp:group {"tagName":"main","className":"c21-agent-page","style":{"spacing":{"padding":{"top":"var:preset|spacing|50","bottom":"var:preset|spacing|60"}}},"layout":{"type":"constrained","contentSize":"1240px"}} -->
-<main class="wp-block-group c21-agent-page" style="padding-top:var(--wp--preset--spacing--50);padding-bottom:var(--wp--preset--spacing--60)"><!-- wp:shortcode -->[c21_breadcrumbs]<!-- /wp:shortcode -->
-<!-- wp:columns {"style":{"spacing":{"blockGap":{"left":"var:preset|spacing|50"}}}} -->
-<div class="wp-block-columns"><!-- wp:column {"width":"38%"} -->
-<div class="wp-block-column" style="flex-basis:38%"><!-- wp:post-featured-image {"aspectRatio":"4/5","className":"c21-agent__photo"} /--></div>
-<!-- /wp:column -->
-<!-- wp:column {"width":"62%"} -->
-<div class="wp-block-column" style="flex-basis:62%"><!-- wp:post-title {"level":1} /-->
-<!-- wp:shortcode -->[c21_agent_details]<!-- /wp:shortcode -->
-<!-- wp:post-content /--></div>
-<!-- /wp:column --></div>
-<!-- /wp:columns -->
+<!-- wp:group {"tagName":"main","className":"c21-agent-page","layout":{"type":"default"}} -->
+<main class="wp-block-group c21-agent-page"><!-- wp:group {"className":"c21-wrap c21-agent-page__crumbs","layout":{"type":"default"}} -->
+<div class="wp-block-group c21-wrap c21-agent-page__crumbs"><!-- wp:shortcode -->[c21_breadcrumbs]<!-- /wp:shortcode --></div>
+<!-- /wp:group -->
 
-<!-- wp:group {"anchor":"plan","className":"c21-panel","backgroundColor":"grey-light","style":{"spacing":{"padding":{"top":"var:preset|spacing|50","bottom":"var:preset|spacing|50","left":"var:preset|spacing|50","right":"var:preset|spacing|50"}}},"layout":{"type":"constrained","contentSize":"760px"}} -->
-<div id="plan" class="wp-block-group c21-panel has-grey-light-background-color has-background" style="padding-top:var(--wp--preset--spacing--50);padding-right:var(--wp--preset--spacing--50);padding-bottom:var(--wp--preset--spacing--50);padding-left:var(--wp--preset--spacing--50)"><!-- wp:heading -->
-<h2 class="wp-block-heading">Send me a message</h2>
-<!-- /wp:heading -->
-<!-- wp:shortcode -->[c21_agent_form]<!-- /wp:shortcode --></div>
-<!-- /wp:group --></main>
+<!-- wp:shortcode -->[c21_agent_profile]<!-- /wp:shortcode -->
+
+<!-- wp:shortcode -->[c21_agent_facts]<!-- /wp:shortcode -->
+
+<!-- wp:group {"tagName":"section","anchor":"about","className":"c21-agent-about c21-band","layout":{"type":"default"}} -->
+<section id="about" class="wp-block-group c21-agent-about c21-band"><!-- wp:group {"className":"c21-wrap c21-agent-about__grid","layout":{"type":"default"}} -->
+<div class="wp-block-group c21-wrap c21-agent-about__grid"><!-- wp:group {"className":"c21-agent-about__head","layout":{"type":"default"}} -->
+<div class="wp-block-group c21-agent-about__head"><!-- wp:shortcode -->[c21_agent_about_head]<!-- /wp:shortcode --></div>
+<!-- /wp:group -->
+<!-- wp:group {"className":"c21-agent-about__body","layout":{"type":"default"}} -->
+<div class="wp-block-group c21-agent-about__body"><!-- wp:post-content {"layout":{"type":"default"}} /-->
+<!-- wp:shortcode -->[c21_agent_local]<!-- /wp:shortcode --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group --></section>
+<!-- /wp:group -->
+
+<!-- wp:shortcode -->[c21_agent_questions]<!-- /wp:shortcode -->
+
+<!-- wp:shortcode -->[c21_agent_listings]<!-- /wp:shortcode -->
+
+<!-- wp:shortcode -->[c21_agent_reviews]<!-- /wp:shortcode -->
+
+<!-- wp:group {"tagName":"section","anchor":"contact","className":"c21-agent-contact c21-on-dark","backgroundColor":"ink","textColor":"white","layout":{"type":"default"}} -->
+<section id="contact" class="wp-block-group c21-agent-contact c21-on-dark has-white-color has-ink-background-color has-text-color has-background"><!-- wp:group {"className":"c21-wrap c21-agent-contact__grid","layout":{"type":"default"}} -->
+<div class="wp-block-group c21-wrap c21-agent-contact__grid"><!-- wp:group {"className":"c21-agent-contact__head","layout":{"type":"default"}} -->
+<div class="wp-block-group c21-agent-contact__head"><!-- wp:shortcode -->[c21_agent_contact_head]<!-- /wp:shortcode --></div>
+<!-- /wp:group -->
+<!-- wp:group {"className":"c21-form-on-dark","layout":{"type":"default"}} -->
+<div class="wp-block-group c21-form-on-dark"><!-- wp:shortcode -->[c21_agent_form]<!-- /wp:shortcode --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group --></section>
+<!-- /wp:group -->
+
+<!-- wp:shortcode -->[c21_agent_more]<!-- /wp:shortcode --></main>
 <!-- /wp:group -->
 
 <!-- wp:template-part {"slug":"footer","tagName":"div","area":"footer"} /-->

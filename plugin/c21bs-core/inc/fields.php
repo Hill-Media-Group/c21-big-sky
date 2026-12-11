@@ -9,6 +9,10 @@ defined( 'ABSPATH' ) || exit;
 function c21bs_agent_fields() {
 	return array(
 		'title'       => array( 'Job title', 'text', 'e.g. Broker/Owner, REALTOR®' ),
+		'intro'          => array( 'Short intro under the name (one or two sentences in their own words)', 'textarea', '' ),
+		'about_headline' => array( 'About section headline (in their voice)', 'text', '' ),
+		'years'          => array( 'Years figure (e.g. 30+)', 'text', '' ),
+		'years_label'    => array( 'Years label', 'text', 'Years in real estate' ),
 		'office'      => array( 'Office', 'post_object', '', 'c21_office' ),
 		'email'       => array( 'Lead email (contact form routes here)', 'email', '' ),
 		'phone'       => array( 'Office phone', 'text', '' ),
@@ -19,6 +23,12 @@ function c21bs_agent_fields() {
 		'areas'       => array( 'Areas served (comma separated)', 'text', 'Polson, Ronan, Big Arm' ),
 		'interests'   => array( 'Interests and local activities (comma separated, optional)', 'text', 'Fly fishing, Hunting, Boating on Flathead Lake' ),
 		'community'   => array( 'Community ties (optional: years in the area, local groups, what they love about living here)', 'textarea', 'Raised in Polson, coaches youth hockey, has fished the Flathead for 30 years.' ),
+		'agent_faqs'       => array( 'Questions they hear most from people moving here (blank line between each. Format: Q: question / A: answer)', 'textarea', "Q: Is lakefront worth the premium?\nA: ..." ),
+		'listings_url'     => array( 'Link to all of their listings (MLS/IDX search)', 'url', '' ),
+		'listings_embed'   => array( 'Their listings: IDX embed code (optional)', 'textarea', '' ),
+		'reviews'          => array( 'Client reviews (blank line between each. Review text, then a last line starting with a dash for the name, e.g. - Sarah, moved from Denver)', 'textarea', '' ),
+		'reviews_url'      => array( 'Link to all reviews (leave empty to use the office Google Business Profile)', 'url', '' ),
+		'contact_headline' => array( 'Contact section headline', 'text', 'Thinking about Polson or the lake? Start with a question.' ),
 		'website'     => array( 'Personal website', 'url', '' ),
 		'facebook'    => array( 'Facebook URL', 'url', '' ),
 		'instagram'   => array( 'Instagram URL', 'url', '' ),

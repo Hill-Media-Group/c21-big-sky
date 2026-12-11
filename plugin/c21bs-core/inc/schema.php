@@ -140,6 +140,22 @@ function c21bs_schema_graph() {
 				'url'      => get_permalink( $id ),
 				'worksFor' => array( '@id' => c21bs_org_id() ),
 			);
+			$office = c21bs_agent_office( $id );
+			if ( $office ) {
+				$person['worksFor'] = array( '@id' => home_url( '/#office-' . $office['key'] ) );
+			}
+			$agent_faqs = c21bs_parse_faqs( c21bs_meta( $id, 'agent_faqs' ) );
+			if ( $agent_faqs ) {
+				$graph[] = array(
+					'@type'      => 'FAQPage',
+					'@id'        => get_permalink( $id ) . '#questions',
+					'mainEntity' => array_map( fn( $f ) => array(
+						'@type'          => 'Question',
+						'name'           => $f['q'],
+						'acceptedAnswer' => array( '@type' => 'Answer', 'text' => $f['a'] ),
+					), $agent_faqs ),
+				);
+			}
 			$title = c21bs_meta( $id, 'title' );
 			if ( $title ) {
 				$person['jobTitle'] = $title;

@@ -409,7 +409,8 @@ add_filter( 'render_block_core/paragraph', function ( $html ) {
 
 // Shortcode blocks inside patterns used in templates are not run through do_shortcode by core.
 add_filter( 'render_block_core/shortcode', function ( $html ) {
-	return false !== strpos( $html, '[' ) ? do_shortcode( $html ) : $html;
+	// shortcode_unautop drops the <p> that core wraps around a standalone shortcode.
+	return false !== strpos( $html, '[' ) ? do_shortcode( shortcode_unautop( $html ) ) : $html;
 } );
 
 /* ---------------------------------------------------------------------

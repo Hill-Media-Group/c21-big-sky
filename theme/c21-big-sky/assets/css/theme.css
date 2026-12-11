@@ -201,3 +201,92 @@
 .c21-office-agents > h2 { margin-bottom: 32px; }
 .c21-office__name { margin: 0; color: var(--ink-muted); }
 .c21-footer__h a { color: inherit; }
+
+/* Agent profile */
+.c21-agent-page { --pad-x: clamp(20px, 3.4vw, 48px); }
+.wp-site-blocks > .c21-agent-page, .wp-site-blocks > .c21-agent-page + * { margin-block-start: 0; }
+.c21-agent-page > *, .c21-agent-page .c21-band { margin-block: 0 !important; }
+.c21-agent-page .c21-wrap { max-width: var(--container); margin-inline: auto; box-sizing: content-box; }
+.c21-agent-page .c21-band, .c21-agent-page__crumbs, .c21-agent-contact { padding-inline: var(--pad-x); }
+.c21-agent-page__crumbs { padding-top: 20px; }
+.c21-agent-page .c21-breadcrumbs { margin: 0; }
+.c21-band { padding-block: 120px; }
+.c21-agent-page .c21-section-head { margin-bottom: 48px; }
+.c21-agent-page .c21-section-intro { margin-bottom: 48px; max-width: 760px; }
+.c21-agent-page .c21-section-intro > * { margin: 0; }
+.c21-muted { color: var(--ink-muted); }
+
+.c21-agent-hero { padding-top: 56px; }
+.c21-agent-hero__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 56px 96px; align-items: start; }
+.c21-agent-hero__photo { aspect-ratio: 4 / 5; }
+.c21-agent-hero__photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.c21-agent-hero__copy { display: flex; flex-direction: column; gap: 24px; padding-top: 24px; }
+.c21-agent-hero__copy > * { margin: 0; }
+.c21-agent-hero__copy .c21-eyebrow a { color: inherit; text-decoration: none; border-bottom: 1px solid var(--gold); }
+.c21-agent-hero__name { font-size: clamp(40px, 5vw, 64px); line-height: 1.06; letter-spacing: .03em; }
+.c21-agent-hero__contact { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); border-top: 1px solid var(--grey-light); border-bottom: 1px solid var(--grey-light); }
+.c21-agent-hero__cell { padding: 20px 0; display: flex; flex-direction: column; gap: 6px; }
+.c21-agent-hero__cell .c21-eyebrow { margin: 0; }
+.c21-agent-hero__cell--wide { grid-column: 1 / -1; border-top: 1px solid var(--grey-light); }
+.c21-agent-hero__cell a { color: var(--ink); text-decoration: none; font-size: 17px; overflow-wrap: anywhere; }
+.c21-agent-hero__cell a.c21-agent-hero__phone { font-family: var(--font-condensed); font-size: 22px; }
+.c21-agent-hero__cell a:hover { color: var(--gold-dark); }
+.c21-agent-hero__buttons { display: flex; flex-wrap: wrap; gap: 16px; }
+.c21-agent-hero__meta { font-family: var(--font-condensed); font-size: 14px; letter-spacing: .06em; color: var(--ink-muted); }
+.c21-agent-hero__meta a { color: inherit; }
+
+.c21-agent-facts { background: var(--ink); color: var(--white); }
+.c21-agent-facts__grid { max-width: 1440px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.c21-agent-facts__item { padding: 48px; display: flex; flex-direction: column; gap: 12px; border-left: 1px solid rgba(255, 255, 255, .14); }
+.c21-agent-facts__item:first-child { border-left: 0; }
+.c21-agent-facts__item .c21-eyebrow { color: var(--on-dark-muted); margin: 0; }
+.c21-agent-facts__num { font-family: var(--font-condensed); font-size: 56px; line-height: 56px; color: var(--gold); }
+.c21-agent-facts__text { font-family: var(--font-condensed); font-size: 24px; line-height: 32px; }
+
+.c21-agent-about__grid, .c21-agent-reviews__grid, .c21-agent-contact__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 48px 96px; }
+.c21-agent-about__head { display: flex; flex-direction: column; gap: 20px; }
+.c21-agent-about__head > *, .c21-agent-about__body > * { margin: 0; }
+.c21-agent-about__body, .c21-agent-about__body .wp-block-post-content { display: flex; flex-direction: column; gap: 20px; }
+.c21-agent-about__body p { margin: 0; font-size: 17px; line-height: 28px; }
+.c21-agent-local { margin: 0; padding: 0; border: 0; }
+
+.c21-agent-questions { background: var(--grey-light); }
+.c21-agent-questions .c21-eyebrow--rule::before { background: var(--gold-dark); }
+.c21-agent-questions__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 32px; }
+.c21-agent-questions__card { background: var(--white); padding: 36px; display: flex; flex-direction: column; gap: 14px; }
+.c21-agent-questions__card > * { margin: 0; }
+.c21-agent-questions__card p { color: var(--ink-muted); font-size: 16px; line-height: 26px; }
+.c21-agent-questions__num { font-family: var(--font-condensed); font-size: 32px; line-height: 32px; color: var(--gold-dark); }
+
+.c21-agent-reviews { padding-top: 0; }
+.c21-agent-reviews__grid { border-top: 1px solid var(--grey-light); padding-top: 96px; }
+.c21-agent-reviews .c21-section-intro { margin: 0; }
+.c21-agent-reviews__list { display: flex; flex-direction: column; gap: 32px; }
+.c21-agent-review { margin: 0; display: flex; flex-direction: column; gap: 14px; }
+.c21-agent-review + .c21-agent-review { padding-top: 32px; border-top: 1px solid var(--grey-light); }
+.c21-agent-review p { margin: 0; font-family: var(--font-display); font-size: 24px; line-height: 34px; }
+.c21-agent-review footer { margin: 0; }
+.c21-agent-listings + .c21-agent-reviews { padding-top: 0; }
+
+.c21-agent-contact.has-background { padding-block: 120px; }
+.c21-agent-contact__head { display: flex; flex-direction: column; gap: 20px; }
+.c21-agent-contact__head > * { margin: 0; }
+.c21-agent-contact .c21-plan__eyebrow { color: var(--gold) !important; }
+.c21-muted-on-dark { color: var(--on-dark-muted); font-size: 17px; line-height: 28px; }
+
+.c21-agent-more .c21-section-head { margin-bottom: 40px; }
+.c21-agent-more__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 24px; }
+.c21-agent-mini { display: flex; gap: 16px; align-items: center; color: var(--ink); text-decoration: none; }
+.c21-agent-mini__photo { width: 72px; height: 90px; flex: none; aspect-ratio: auto; }
+.c21-agent-mini__photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.c21-agent-mini__text { display: flex; flex-direction: column; gap: 4px; }
+.c21-agent-mini__name { font-weight: 600; }
+.c21-agent-mini .c21-agent__role { font-size: 12px; }
+.c21-agent-mini:hover .c21-agent-mini__name { color: var(--gold-dark); }
+@media (max-width: 900px) {
+	.c21-band, .c21-agent-contact.has-background { padding-block: 64px; }
+	.c21-agent-hero { padding-top: 32px; }
+	.c21-agent-reviews__grid { padding-top: 64px; }
+	.c21-agent-facts__item { padding: 32px var(--pad-x); border-left: 0; border-top: 1px solid rgba(255, 255, 255, .14); }
+	.c21-agent-facts__item:first-child { border-top: 0; }
+}

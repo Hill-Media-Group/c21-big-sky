@@ -117,7 +117,12 @@ function c21bs_sc_utility_bar() {
  */
 function c21bs_sc_plan_button( $atts ) {
 	$atts = shortcode_atts( array( 'class' => '', 'label' => 'Plan your move' ), $atts );
-	return '<a class="' . esc_attr( trim( 'c21-btn ' . $atts['class'] ) ) . '" href="#plan">' . esc_html( $atts['label'] ) . '</a>';
+	$href = '#plan';
+	if ( is_singular( 'c21_agent' ) ) {
+		$atts['label'] = 'Contact ' . c21bs_first_name( get_queried_object_id() );
+		$href          = '#contact';
+	}
+	return '<a class="' . esc_attr( trim( 'c21-btn ' . $atts['class'] ) ) . '" href="' . esc_attr( $href ) . '">' . esc_html( $atts['label'] ) . '</a>';
 }
 
 /**
