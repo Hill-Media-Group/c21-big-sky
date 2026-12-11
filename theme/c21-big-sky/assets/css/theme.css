@@ -166,3 +166,9 @@
 /* Homepage: no root block gap between the utility bar, hero and footer; no default padding on the dark split. */
 .wp-site-blocks > .c21-home, .wp-site-blocks > .c21-home + * { margin-block-start: 0; }
 .c21-plan.has-background { padding: 0 !important; }
+/* Hero header and copy share the 1280px container edge with the utility bar and sections. */
+.c21-home { --edge: max(var(--pad-x), calc((100% - var(--container)) / 2)); }
+.c21-header--over .c21-header__inner { padding-inline: var(--edge); }
+.c21-hero__inner { padding-inline: var(--edge); }
+.c21-utility__inner { padding-inline: 0; }
+.c21-utility { padding-inline: clamp(20px, 3.4vw, 48px); }
