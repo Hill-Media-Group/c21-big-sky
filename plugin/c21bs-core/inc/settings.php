@@ -1,6 +1,6 @@
 <?php
 /**
- * Settings > Big Sky Site: office details, MLS/IDX embed codes, form IDs, lead routing.
+ * Settings > Big Sky Site: MLS/IDX embed codes, form IDs, lead routing. Offices are their own post type (inc/offices.php).
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -69,6 +69,10 @@ function c21bs_sanitize_settings( $input ) {
 	$clean = c21bs_settings_defaults();
 	$input = is_array( $input ) ? $input : array();
 
+	$saved = get_option( C21BS_OPTION, array() );
+	if ( ! isset( $input['offices'] ) && isset( $saved['offices'] ) ) {
+		$input['offices'] = $saved['offices'];
+	}
 	foreach ( array( 'polson', 'plains' ) as $slug ) {
 		foreach ( array_keys( $clean['offices'][ $slug ] ) as $field ) {
 			$val = $input['offices'][ $slug ][ $field ] ?? '';
@@ -120,34 +124,8 @@ function c21bs_render_settings() {
 		<form method="post" action="options.php">
 			<?php settings_fields( 'c21bs' ); ?>
 
-			<?php foreach ( array( 'polson' => 'Polson Office', 'plains' => 'Plains Office' ) as $slug => $label ) : ?>
-				<h2><?php echo esc_html( $label ); ?></h2>
-				<table class="form-table" role="presentation">
-					<?php
-					$fields = array(
-						'name'    => 'Office name',
-						'street'  => 'Street address',
-						'city'    => 'City',
-						'state'   => 'State',
-						'zip'     => 'ZIP',
-						'phone'   => 'Phone',
-						'email'   => 'Email',
-						'lat'     => 'Latitude',
-						'lng'     => 'Longitude',
-						'map_url' => 'Google Maps / Business Profile URL',
-					);
-					foreach ( $fields as $f => $flabel ) :
-						?>
-						<tr><th scope="row"><?php echo esc_html( $flabel ); ?></th><td>
-							<?php $text( "{$name}[offices][{$slug}][{$f}]", $s['offices'][ $slug ][ $f ], 'email' === $f ? 'email' : 'text' ); ?>
-						</td></tr>
-					<?php endforeach; ?>
-					<tr><th scope="row">Hours</th><td>
-						<textarea class="large-text" rows="3" name="<?php echo esc_attr( "{$name}[offices][{$slug}][hours]" ); ?>" placeholder="Mo-Fr 09:00-17:00"><?php echo esc_textarea( $s['offices'][ $slug ]['hours'] ); ?></textarea>
-						<p class="description">One line per rule in schema.org format, e.g. <code>Mo-Fr 09:00-17:00</code></p>
-					</td></tr>
-				</table>
-			<?php endforeach; ?>
+			<h2>Offices</h2>
+			<p>Office addresses, phones, hours and pages are managed under <a href="<?php echo esc_url( admin_url( 'edit.php?post_type=c21_office' ) ); ?>">Offices</a>.</p>
 
 			<h2>Lead Routing</h2>
 			<table class="form-table" role="presentation">

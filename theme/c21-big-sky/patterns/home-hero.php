@@ -30,7 +30,7 @@
 <!-- /wp:buttons --></div>
 <!-- /wp:group -->
 <!-- wp:paragraph {"className":"c21-caption c21-hero__caption"} -->
-<p class="c21-caption c21-hero__caption">Flathead Lake from Polson Bay</p>
+<p class="c21-caption c21-hero__caption">[c21_hero_caption]</p>
 <!-- /wp:paragraph --></div>
 <!-- /wp:group --></section>
 <!-- /wp:group -->

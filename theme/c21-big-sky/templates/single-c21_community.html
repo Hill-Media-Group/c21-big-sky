@@ -1,13 +1,22 @@
-<!-- wp:template-part {"slug":"header","tagName":"header","area":"header"} /-->
+<!-- wp:template-part {"slug":"utility-bar","tagName":"div"} /-->
 
-<!-- wp:cover {"useFeaturedImage":true,"dimRatio":60,"overlayColor":"ink","minHeight":460,"isDark":true,"align":"full","className":"c21-community-hero","layout":{"type":"constrained","contentSize":"1240px"}} -->
-<div class="wp-block-cover alignfull is-dark c21-community-hero" style="min-height:460px"><span aria-hidden="true" class="wp-block-cover__background has-ink-background-color has-background-dim-60 has-background-dim"></span><div class="wp-block-cover__inner-container"><!-- wp:paragraph {"className":"c21-eyebrow","textColor":"gold"} -->
-<p class="c21-eyebrow has-gold-color has-text-color">Real Estate &amp; Community Guide</p>
+<!-- wp:group {"tagName":"section","className":"c21-hero c21-hero--page c21-on-dark","align":"full","layout":{"type":"default"}} -->
+<section class="wp-block-group alignfull c21-hero c21-hero--page c21-on-dark">
+<!-- wp:template-part {"slug":"header-overlay","tagName":"div","area":"header"} /-->
+<!-- wp:group {"className":"c21-hero__inner","layout":{"type":"default"}} -->
+<div class="wp-block-group c21-hero__inner"><!-- wp:group {"className":"c21-hero__copy","layout":{"type":"default"}} -->
+<div class="wp-block-group c21-hero__copy"><!-- wp:paragraph {"className":"c21-eyebrow c21-hero__eyebrow"} -->
+<p class="c21-eyebrow c21-hero__eyebrow">Real Estate &amp; Community Guide</p>
 <!-- /wp:paragraph -->
-<!-- wp:post-title {"level":1,"textColor":"white"} /-->
-<!-- wp:post-excerpt {"className":"c21-community-hero__intro","textColor":"white"} /-->
-<!-- wp:shortcode -->[c21_community_listings_link]<!-- /wp:shortcode --></div></div>
-<!-- /wp:cover -->
+<!-- wp:post-title {"level":1,"className":"c21-display"} /-->
+<!-- wp:post-excerpt {"className":"c21-lead c21-hero__lead"} /-->
+<!-- wp:shortcode -->[c21_community_listings_link]<!-- /wp:shortcode --></div>
+<!-- /wp:group -->
+<!-- wp:paragraph {"className":"c21-caption c21-hero__caption"} -->
+<p class="c21-caption c21-hero__caption">[c21_hero_caption]</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group --></section>
+<!-- /wp:group -->
 
 <!-- wp:group {"align":"full","className":"c21-section-nav-wrap","backgroundColor":"grey-light","layout":{"type":"constrained","contentSize":"1240px"}} -->
 <div class="wp-block-group alignfull c21-section-nav-wrap has-grey-light-background-color has-background"><!-- wp:shortcode -->[c21_community_nav]<!-- /wp:shortcode --></div>

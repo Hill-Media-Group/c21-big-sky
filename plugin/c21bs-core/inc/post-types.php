@@ -49,7 +49,7 @@ add_action( 'pre_get_posts', function ( $q ) {
 	if ( is_admin() || ! $q->is_main_query() ) {
 		return;
 	}
-	if ( $q->is_post_type_archive( array( 'c21_agent', 'c21_community' ) ) ) {
+	if ( $q->is_post_type_archive( array( 'c21_agent', 'c21_community', 'c21_office' ) ) ) {
 		$q->set( 'orderby', array( 'menu_order' => 'ASC', 'title' => 'ASC' ) );
 		$q->set( 'posts_per_page', 100 );
 	}
@@ -69,7 +69,8 @@ add_filter( 'manage_c21_agent_posts_columns', function ( $cols ) {
 } );
 add_action( 'manage_c21_agent_posts_custom_column', function ( $col, $post_id ) {
 	if ( 'c21_office' === $col ) {
-		echo esc_html( ucfirst( c21bs_meta( $post_id, 'office' ) ) );
+		$o = c21bs_agent_office( $post_id );
+		echo $o ? ( $o['id'] ? '<a href="' . esc_url( get_edit_post_link( $o['id'] ) ) . '">' . esc_html( $o['title'] ) . '</a>' : esc_html( $o['title'] ) ) : '&mdash;';
 	}
 	if ( 'c21_email' === $col ) {
 		$email = c21bs_meta( $post_id, 'email' );

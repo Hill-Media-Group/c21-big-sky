@@ -37,24 +37,6 @@ function c21bs_parse_faqs( $raw ) {
 }
 
 /**
- * Offices configured in settings, keyed by slug.
- *
- * @return array<string, array>
- */
-function c21bs_offices() {
-	$opts    = c21bs_settings();
-	$offices = array();
-	foreach ( array( 'polson', 'plains' ) as $slug ) {
-		$o = $opts['offices'][ $slug ] ?? array();
-		if ( empty( $o['name'] ) ) {
-			continue;
-		}
-		$offices[ $slug ] = $o;
-	}
-	return $offices;
-}
-
-/**
  * True when a dedicated SEO plugin handles meta tags.
  */
 function c21bs_seo_plugin_active() {

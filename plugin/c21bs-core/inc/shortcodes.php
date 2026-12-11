@@ -17,7 +17,7 @@
  * [c21_community_homes]                "Homes for sale in X" section with MLS search
  * [c21_community_map]                  Map of the community (OpenStreetMap, no API key)
  * [c21_nearby_communities limit=""]    Closest other communities, by distance
- * [c21_office office="polson|plains"]  Office NAP block
+ * [c21_office office="polson|plains|ID"]  Office NAP block (no attribute: the current office page)
  * [c21_offices]                        All offices
  * [c21_breadcrumbs]
  * [c21_year]
@@ -90,9 +90,9 @@ function c21bs_agent_card( $post, $contact = true ) {
 	$title  = c21bs_meta( $post->ID, 'title' );
 	$phone  = c21bs_meta( $post->ID, 'mobile', c21bs_meta( $post->ID, 'phone' ) );
 	$email  = c21bs_meta( $post->ID, 'email' );
-	$office = c21bs_meta( $post->ID, 'office' );
+	$office = c21bs_agent_office( $post->ID );
 	$url    = get_permalink( $post );
-	$role   = implode( ' · ', array_filter( array( $title, $office ? ucfirst( $office ) : '' ) ) );
+	$role   = implode( ' · ', array_filter( array( $title, $office ? $office['city'] : '' ) ) );
 	$img    = get_the_post_thumbnail( $post, 'medium_large', array( 'loading' => 'lazy', 'alt' => $post->post_title . ', Century 21 Big Sky Real Estate agent' ) );
 	ob_start();
 	?>
@@ -123,7 +123,11 @@ function c21bs_sc_agents( $atts ) {
 	);
 	$meta = array();
 	if ( $atts['office'] ) {
-		$meta[] = array( 'key' => 'c21_office', 'value' => sanitize_key( $atts['office'] ) );
+		$o = c21bs_office_for( $atts['office'] );
+		if ( ! $o ) {
+			return '';
+		}
+		$meta[] = array( 'key' => 'c21_office', 'value' => c21bs_office_match_values( $o ), 'compare' => 'IN' );
 	}
 	if ( $atts['area'] ) {
 		$meta[] = array( 'key' => 'c21_areas', 'value' => sanitize_text_field( $atts['area'] ), 'compare' => 'LIKE' );
@@ -186,7 +190,7 @@ function c21bs_sc_agent_details() {
 	}
 	$rows   = array();
 	$title  = c21bs_meta( $id, 'title' );
-	$office = c21bs_meta( $id, 'office' );
+	$office = c21bs_agent_office( $id );
 	foreach ( array( 'mobile' => 'Mobile', 'phone' => 'Office' ) as $k => $label ) {
 		$v = c21bs_meta( $id, $k );
 		if ( $v ) {
@@ -211,7 +215,7 @@ function c21bs_sc_agent_details() {
 		}
 	}
 	$out  = '<div class="c21-agent-details">';
-	$out .= $title ? '<p class="c21-agent-details__title">' . esc_html( $title ) . ( $office ? ' &middot; ' . esc_html( ucfirst( $office ) ) . ' Office' : '' ) . '</p>' : '';
+	$out .= $title ? '<p class="c21-agent-details__title">' . esc_html( $title ) . ( $office ? ' &middot; ' . ( $office['url'] ? '<a href="' . esc_url( $office['url'] ) . '">' . esc_html( $office['title'] ) . '</a>' : esc_html( $office['title'] ) ) : '' ) . '</p>' : '';
 	$out .= '<ul class="c21-list">' . implode( '', $rows ) . '</ul>';
 	$out .= $social ? '<p class="c21-social">' . implode( ' ', $social ) . '</p>' : '';
 
@@ -309,22 +313,26 @@ function c21bs_sc_community_listings_link() {
 
 function c21bs_office_block( $o ) {
 	$out  = '<div class="c21-office" itemscope>';
-	$out .= '<h3>' . esc_html( $o['name'] ) . '</h3><address>';
+	$here = $o['id'] && is_singular( 'c21_office' ) && (int) get_queried_object_id() === (int) $o['id'];
+	$name = esc_html( $here ? $o['name'] : $o['title'] );
+	$out .= '<h3>' . ( $o['url'] && ! $here ? '<a href="' . esc_url( $o['url'] ) . '">' . $name . '</a>' : $name ) . '</h3>';
+	$out .= $here ? '' : '<p class="c21-office__name">' . esc_html( $o['name'] ) . '</p>';
+	$out .= '<address>';
 	$out .= $o['street'] ? esc_html( $o['street'] ) . '<br>' : '';
 	$out .= esc_html( trim( $o['city'] . ', ' . $o['state'] . ' ' . $o['zip'], ', ' ) ) . '</address>';
 	$out .= $o['phone'] ? '<p><a href="tel:' . esc_attr( c21bs_tel( $o['phone'] ) ) . '">' . esc_html( $o['phone'] ) . '</a></p>' : '';
 	$out .= $o['email'] ? '<p><a href="mailto:' . esc_attr( antispambot( $o['email'] ) ) . '">' . esc_html( antispambot( $o['email'] ) ) . '</a></p>' : '';
 	$out .= $o['hours'] ? '<p class="c21-office__hours">' . nl2br( esc_html( $o['hours'] ) ) . '</p>' : '';
 	$out .= $o['map_url'] ? '<p><a class="c21-link" href="' . esc_url( $o['map_url'] ) . '" target="_blank" rel="noopener">Get directions</a></p>' : '';
+	$out .= ! empty( $o['gbp_url'] ) && $here ? '<p><a class="c21-link" href="' . esc_url( $o['gbp_url'] ) . '" target="_blank" rel="noopener">Reviews on Google</a></p>' : '';
 	return $out . '</div>';
 }
 
 function c21bs_sc_office( $atts ) {
-	$atts    = shortcode_atts( array( 'office' => 'polson' ), $atts );
-	$offices = c21bs_offices();
-	$o       = $offices[ sanitize_key( $atts['office'] ) ] ?? null;
+	$atts = shortcode_atts( array( 'office' => '' ), $atts );
+	$o    = c21bs_office_for( '' !== $atts['office'] ? $atts['office'] : c21bs_current_id() );
 	if ( ! $o ) {
-		return current_user_can( 'manage_options' ) ? '<p class="c21-admin-note">Admin note: add office details in Settings &rarr; Big Sky Site.</p>' : '';
+		return current_user_can( 'manage_options' ) ? '<p class="c21-admin-note">Admin note: add the office under Offices.</p>' : '';
 	}
 	return c21bs_office_block( $o );
 }
@@ -332,7 +340,7 @@ function c21bs_sc_office( $atts ) {
 function c21bs_sc_offices() {
 	$offices = c21bs_offices();
 	if ( ! $offices ) {
-		return current_user_can( 'manage_options' ) ? '<p class="c21-admin-note">Admin note: add office details in Settings &rarr; Big Sky Site.</p>' : '';
+		return current_user_can( 'manage_options' ) ? '<p class="c21-admin-note">Admin note: add the offices under Offices.</p>' : '';
 	}
 	$out = '<div class="c21-grid c21-grid--offices">';
 	foreach ( $offices as $o ) {
@@ -356,7 +364,7 @@ function c21bs_breadcrumb_items() {
 	if ( is_front_page() ) {
 		return $items;
 	}
-	if ( is_singular( array( 'c21_agent', 'c21_community' ) ) ) {
+	if ( is_singular( array( 'c21_agent', 'c21_community', 'c21_office' ) ) ) {
 		$pt      = get_post_type();
 		$obj     = get_post_type_object( $pt );
 		$items[] = array( 'name' => $obj->labels->name, 'url' => get_post_type_archive_link( $pt ) );

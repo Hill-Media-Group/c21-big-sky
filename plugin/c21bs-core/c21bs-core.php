@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Century 21 Big Sky Core
  * Description:       Agents, communities, routed lead forms, MLS search slots, and SEO/AEO schema for Century 21 Big Sky.
- * Version:           0.2.0
+ * Version: 0.3.0
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Author:            Hill Media Group
@@ -12,7 +12,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'C21BS_VERSION', '0.2.0' );
+define( 'C21BS_VERSION', '0.3.0' );
 define( 'C21BS_FILE', __FILE__ );
 define( 'C21BS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'C21BS_URL', plugin_dir_url( __FILE__ ) );
@@ -20,6 +20,7 @@ define( 'C21BS_URL', plugin_dir_url( __FILE__ ) );
 require_once C21BS_DIR . 'inc/helpers.php';
 require_once C21BS_DIR . 'inc/settings.php';
 require_once C21BS_DIR . 'inc/post-types.php';
+require_once C21BS_DIR . 'inc/offices.php';
 require_once C21BS_DIR . 'inc/fields.php';
 require_once C21BS_DIR . 'inc/shortcodes.php';
 require_once C21BS_DIR . 'inc/forms.php';
@@ -27,6 +28,7 @@ require_once C21BS_DIR . 'inc/seo.php';
 require_once C21BS_DIR . 'inc/schema.php';
 require_once C21BS_DIR . 'inc/brand.php';
 require_once C21BS_DIR . 'inc/home.php';
+require_once C21BS_DIR . 'inc/hero.php';
 
 if ( defined( 'WP_CLI' ) && WP_CLI ) {
 	require_once C21BS_DIR . 'inc/cli.php';

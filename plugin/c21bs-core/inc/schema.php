@@ -16,7 +16,7 @@ function c21bs_office_schema( $slug, $o ) {
 		'@type'              => 'RealEstateAgent',
 		'@id'                => home_url( '/#office-' . $slug ),
 		'name'               => $o['name'],
-		'url'                => home_url( '/' ),
+		'url'                => ! empty( $o['url'] ) ? $o['url'] : home_url( '/' ),
 		'parentOrganization' => array( '@id' => c21bs_org_id() ),
 		'address'            => array_filter( array(
 			'@type'           => 'PostalAddress',
@@ -41,6 +41,9 @@ function c21bs_office_schema( $slug, $o ) {
 	}
 	if ( $o['map_url'] ) {
 		$node['hasMap'] = $o['map_url'];
+	}
+	if ( ! empty( $o['gbp_url'] ) ) {
+		$node['sameAs'] = array( $o['gbp_url'] );
 	}
 	$logo = get_site_icon_url( 512 );
 	if ( $logo ) {

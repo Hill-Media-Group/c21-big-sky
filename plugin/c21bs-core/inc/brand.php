@@ -141,7 +141,7 @@ function c21bs_sc_site_footer() {
 		</div>
 		<?php foreach ( c21bs_offices() as $o ) : ?>
 			<div class="c21-footer__office">
-				<h2 class="c21-footer__h"><?php echo esc_html( $o['city'] . ' office' ); ?></h2>
+				<h2 class="c21-footer__h"><?php if ( ! empty( $o['url'] ) ) : ?><a href="<?php echo esc_url( $o['url'] ); ?>"><?php echo esc_html( $o['city'] . ' office' ); ?></a><?php else : ?><?php echo esc_html( $o['city'] . ' office' ); ?><?php endif; ?></h2>
 				<address>
 					<?php if ( $o['street'] ) : ?>
 						<?php echo esc_html( $o['street'] ); ?><br>

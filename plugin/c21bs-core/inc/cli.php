@@ -226,7 +226,7 @@ class C21BS_CLI {
 			}
 			update_post_meta( $id, '_c21_source_url', esc_url_raw( $a['url'] ) );
 			$fields = array(
-				'office'    => $d['office'],
+				'office'    => ( $d['office'] && c21bs_office_for( $d['office'] ) && c21bs_office_for( $d['office'] )['id'] ) ? c21bs_office_for( $d['office'] )['id'] : $d['office'],
 				'email'     => $d['email'],
 				'phone'     => $d['phone'],
 				'mobile'    => $d['mobile'],
@@ -428,6 +428,51 @@ class C21BS_CLI {
 		}
 		update_option( C21BS_OPTION, $s );
 		WP_CLI::success( 'Brand assets and office details are set.' );
+	}
+
+	/**
+	 * Create the Polson and Plains office pages from the saved office details, then link
+	 * every agent to its office page. Only empty office fields are filled. Safe to re-run.
+	 *
+	 * @subcommand offices
+	 */
+	public function offices( $args, $assoc ) {
+		$s     = c21bs_settings();
+		$order = 0;
+		foreach ( array( 'polson' => 'Polson Office', 'plains' => 'Plains Office' ) as $key => $title ) {
+			$order++;
+			$id = $this->upsert( 'c21_office', $key . '-office', $title, '', false, $order );
+			if ( is_wp_error( $id ) || ! $id ) {
+				WP_CLI::warning( "Could not save {$title}." );
+				continue;
+			}
+			$o = $s['offices'][ $key ] ?? array();
+			$o['business_name'] = $o['name'] ?? '';
+			foreach ( array_keys( c21bs_office_fields() ) as $f ) {
+				$v = (string) ( $o[ $f ] ?? '' );
+				if ( '' !== $v && '' === (string) c21bs_meta( $id, $f ) ) {
+					c21bs_update_meta( $id, $f, $v );
+				}
+			}
+			WP_CLI::log( "{$title} (#{$id}) " . get_permalink( $id ) );
+		}
+		c21bs_offices( true );
+
+		$agents = get_posts( array( 'post_type' => 'c21_agent', 'post_status' => 'any', 'numberposts' => -1 ) );
+		foreach ( $agents as $a ) {
+			$raw = c21bs_meta( $a->ID, 'office' );
+			$o   = c21bs_office_for( $raw );
+			if ( ! $o || ! $o['id'] ) {
+				WP_CLI::log( "{$a->post_title}: no office" );
+				continue;
+			}
+			if ( (string) $raw !== (string) $o['id'] ) {
+				c21bs_update_meta( $a->ID, 'office', $o['id'] );
+			}
+			WP_CLI::log( "{$a->post_title}: {$o['title']}" );
+		}
+		flush_rewrite_rules( false );
+		WP_CLI::success( 'Offices are set and agents are linked.' );
 	}
 
 	public function status() {

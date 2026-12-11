@@ -9,7 +9,7 @@ defined( 'ABSPATH' ) || exit;
 function c21bs_agent_fields() {
 	return array(
 		'title'       => array( 'Job title', 'text', 'e.g. Broker/Owner, REALTOR®' ),
-		'office'      => array( 'Office', 'select', '', array( 'polson' => 'Polson', 'plains' => 'Plains' ) ),
+		'office'      => array( 'Office', 'post_object', '', 'c21_office' ),
 		'email'       => array( 'Lead email (contact form routes here)', 'email', '' ),
 		'phone'       => array( 'Office phone', 'text', '' ),
 		'mobile'      => array( 'Mobile phone', 'text', '' ),
@@ -67,6 +67,14 @@ function c21bs_acf_fields( $defs ) {
 			$field['return_format'] = 'value';
 			unset( $field['placeholder'] );
 		}
+		if ( 'post_object' === $f[1] ) {
+			$field['post_type']     = array( $f[3] );
+			$field['allow_null']    = 1;
+			$field['multiple']      = 0;
+			$field['ui']            = 1;
+			$field['return_format'] = 'id';
+			unset( $field['placeholder'] );
+		}
 		if ( 'textarea' === $f[1] ) {
 			$field['rows']      = 6;
 			$field['new_lines'] = '';
@@ -111,7 +119,7 @@ add_action( 'acf/include_fields', function () {
 	) );
 	if ( ! c21bs_seo_plugin_active() ) {
 		$location = array();
-		foreach ( array( 'page', 'post', 'c21_agent', 'c21_community' ) as $type ) {
+		foreach ( array( 'page', 'post', 'c21_agent', 'c21_community', 'c21_office' ) as $type ) {
 			$location[] = array( array( 'param' => 'post_type', 'operator' => '==', 'value' => $type ) );
 		}
 		acf_add_local_field_group( array(

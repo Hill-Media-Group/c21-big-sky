@@ -74,7 +74,7 @@
 :where(a, button, input, select, textarea, summary):focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 
 /* ---------- Homepage ---------- */
-.c21-home { --pad-x: clamp(20px, 3.4vw, 48px); }
+.c21-home, .c21-hero { --pad-x: clamp(20px, 3.4vw, 48px); }
 .c21-home > *, .c21-home .c21-section, .c21-home .c21-plan { margin-block: 0 !important; }
 .c21-section { padding: var(--space-10) var(--pad-x); }
 .c21-container { max-width: var(--container); margin-inline: auto; }
@@ -104,8 +104,8 @@
 
 /* Hero */
 .c21-hero { position: relative; min-height: 860px; overflow: hidden; color: var(--white); background-color: var(--grey); background-size: cover; background-position: center; padding: 0 !important; }
-.c21-hero::before { content: ""; position: absolute; inset: 0; background: var(--scrim); pointer-events: none; }
-.c21-hero > * { position: relative; }
+.c21-hero::before { content: ""; position: absolute; inset: 0; z-index: 1; background: var(--scrim); pointer-events: none; }
+.c21-hero > * { position: relative; z-index: 2; }
 .c21-hero .c21-header--over { position: absolute; top: 0; left: 0; right: 0; z-index: 5; border-bottom: 1px solid rgba(255, 255, 255, .22); }
 .c21-header--over .c21-header__inner { padding: 24px var(--pad-x); min-height: 0; max-width: none !important; }
 .c21-header--over .wp-block-navigation-item__content:hover { border-bottom-color: var(--gold); }
@@ -118,8 +118,29 @@
 .c21-hero__lead { color: rgba(255, 255, 255, .88); max-width: 620px; }
 .c21-hero__copy .wp-block-buttons { padding-top: 8px; }
 .c21-hero__caption { margin: 0; color: var(--on-dark-muted); }
+.c21-hero__caption:empty { display: none; }
+.c21-hero__lead p { margin: 0; }
+
+/* Hero media: photo or muted looping video behind the scrim */
+.c21-hero > .c21-hero__media { position: absolute; inset: 0; z-index: 0; }
+.c21-hero__media img, .c21-hero__media video { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.c21-hero > .c21-hero__toggle { position: absolute; z-index: 3; top: 112px; right: var(--edge); width: 40px; height: 40px; padding: 0; border: 1px solid rgba(255, 255, 255, .55); border-radius: 0; background: rgba(37, 37, 38, .45); color: var(--white); cursor: pointer; }
+.c21-hero__toggle::before, .c21-hero__toggle::after { content: ""; position: absolute; top: 13px; width: 4px; height: 14px; background: currentColor; }
+.c21-hero__toggle::before { left: 14px; }
+.c21-hero__toggle::after { left: 22px; }
+.c21-hero__toggle.is-paused::after { display: none; }
+.c21-hero__toggle.is-paused::before { left: 15px; top: 12px; width: 0; height: 0; background: none; border-style: solid; border-width: 8px 0 8px 13px; border-color: transparent transparent transparent currentColor; }
+.c21-hero__toggle:hover { border-color: var(--gold); color: var(--gold); }
+.c21-hero__toggle:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+/* Community and office heroes */
+.c21-hero--page { min-height: 680px; }
+.c21-hero--page .c21-hero__copy { max-width: 960px; gap: 20px; }
+.c21-hero--page .wp-block-post-title { margin: 0; }
 @media (max-width: 900px) {
 	.c21-hero { min-height: 720px; }
+	.c21-hero--page { min-height: 560px; }
+	.c21-hero > .c21-hero__toggle { top: 96px; }
 	.c21-hero__inner { padding-bottom: 48px; }
 	.c21-header--over .c21-header__cta { display: none !important; }
 	.c21-section, .c21-section--communities, .c21-section--agents { padding-block: 64px; }
@@ -164,11 +185,19 @@
 .c21-qa__item p { color: var(--ink-muted); }
 
 /* Homepage: no root block gap between the utility bar, hero and footer; no default padding on the dark split. */
-.wp-site-blocks > .c21-home, .wp-site-blocks > .c21-home + * { margin-block-start: 0; }
+.wp-site-blocks > .c21-home, .wp-site-blocks > .c21-home + *,
+.wp-site-blocks > .c21-hero, .wp-site-blocks > .c21-hero + * { margin-block-start: 0; }
 .c21-plan.has-background { padding: 0 !important; }
 /* Hero header and copy share the 1280px container edge with the utility bar and sections. */
-.c21-home { --edge: max(var(--pad-x), calc((100% - var(--container)) / 2)); }
+.c21-home, .c21-hero { --edge: max(var(--pad-x), calc((100% - var(--container)) / 2)); }
 .c21-header--over .c21-header__inner { padding-inline: var(--edge); }
 .c21-hero__inner { padding-inline: var(--edge); }
 .c21-utility__inner { padding-inline: 0; }
 .c21-utility { padding-inline: clamp(20px, 3.4vw, 48px); }
+
+/* Office pages */
+.c21-office-page__cols { margin-top: 32px; }
+.c21-office-agents { margin-top: 72px; }
+.c21-office-agents > h2 { margin-bottom: 32px; }
+.c21-office__name { margin: 0; color: var(--ink-muted); }
+.c21-footer__h a { color: inherit; }
