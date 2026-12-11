@@ -32,6 +32,7 @@ function c21bs_settings_defaults() {
 		'double_optin'       => 1,
 		'idx_quick_search'   => '',
 		'idx_full_search'    => '',
+		'idx_featured'       => '',
 		'idx_search_url'     => '',
 		'mls_disclaimer'     => '',
 		'social'             => array(
@@ -93,7 +94,7 @@ function c21bs_sanitize_settings( $input ) {
 	$clean['mls_disclaimer'] = wp_kses_post( $input['mls_disclaimer'] ?? '' );
 
 	// IDX embed codes are vendor scripts. Only administrators with unfiltered_html may save raw markup.
-	foreach ( array( 'idx_quick_search', 'idx_full_search' ) as $field ) {
+	foreach ( array( 'idx_quick_search', 'idx_full_search', 'idx_featured' ) as $field ) {
 		$raw             = $input[ $field ] ?? '';
 		$clean[ $field ] = current_user_can( 'unfiltered_html' ) ? $raw : wp_kses_post( $raw );
 	}
@@ -166,6 +167,7 @@ function c21bs_render_settings() {
 			<table class="form-table" role="presentation">
 				<tr><th scope="row">Quick search embed</th><td><textarea class="large-text code" rows="4" name="<?php echo esc_attr( "{$name}[idx_quick_search]" ); ?>"><?php echo esc_textarea( $s['idx_quick_search'] ); ?></textarea></td></tr>
 				<tr><th scope="row">Full search embed</th><td><textarea class="large-text code" rows="6" name="<?php echo esc_attr( "{$name}[idx_full_search]" ); ?>"><?php echo esc_textarea( $s['idx_full_search'] ); ?></textarea></td></tr>
+				<tr><th scope="row">Featured listings embed (homepage)</th><td><textarea class="large-text code" rows="3" name="<?php echo esc_attr( "{$name}[idx_featured]" ); ?>"><?php echo esc_textarea( $s['idx_featured'] ); ?></textarea><p class="description">Shortcode or embed for three featured listings.</p></td></tr>
 				<tr><th scope="row">Search results base URL</th><td><?php $text( "{$name}[idx_search_url]", $s['idx_search_url'], 'url' ); ?>
 					<p class="description">Used for "View homes for sale" links on community pages when a community has no custom MLS link.</p></td></tr>
 				<tr><th scope="row">MLS disclaimer</th><td><textarea class="large-text" rows="3" name="<?php echo esc_attr( "{$name}[mls_disclaimer]" ); ?>"><?php echo esc_textarea( $s['mls_disclaimer'] ); ?></textarea></td></tr>

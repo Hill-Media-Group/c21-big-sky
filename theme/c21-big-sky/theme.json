@@ -307,6 +307,16 @@
 			"area": "header"
 		},
 		{
+			"name": "header-overlay",
+			"title": "Header (over hero photo)",
+			"area": "header"
+		},
+		{
+			"name": "utility-bar",
+			"title": "Utility bar",
+			"area": "uncategorized"
+		},
+		{
 			"name": "footer",
 			"title": "Footer",
 			"area": "footer"

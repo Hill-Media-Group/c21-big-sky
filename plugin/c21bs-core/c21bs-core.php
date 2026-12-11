@@ -26,6 +26,7 @@ require_once C21BS_DIR . 'inc/forms.php';
 require_once C21BS_DIR . 'inc/seo.php';
 require_once C21BS_DIR . 'inc/schema.php';
 require_once C21BS_DIR . 'inc/brand.php';
+require_once C21BS_DIR . 'inc/home.php';
 
 if ( defined( 'WP_CLI' ) && WP_CLI ) {
 	require_once C21BS_DIR . 'inc/cli.php';

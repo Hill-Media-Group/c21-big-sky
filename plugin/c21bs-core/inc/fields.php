@@ -99,6 +99,16 @@ add_action( 'acf/include_fields', function () {
 		'position'   => 'normal',
 		'menu_order' => 0,
 	) );
+	acf_add_local_field_group( array(
+		'key'        => 'group_c21_page',
+		'title'      => 'Page FAQs',
+		'fields'     => c21bs_acf_fields( array(
+			'page_faqs' => array( 'FAQs (blank line between each. Format: Q: question / A: answer). Used on the homepage.', 'textarea', "Q: How far is the nearest airport?\nA: ..." ),
+		) ),
+		'location'   => array( array( array( 'param' => 'page_type', 'operator' => '==', 'value' => 'front_page' ) ) ),
+		'position'   => 'normal',
+		'menu_order' => 5,
+	) );
 	if ( ! c21bs_seo_plugin_active() ) {
 		$location = array();
 		foreach ( array( 'page', 'post', 'c21_agent', 'c21_community' ) as $type ) {

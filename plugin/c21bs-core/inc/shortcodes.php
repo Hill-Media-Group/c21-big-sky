@@ -86,31 +86,35 @@ function c21bs_sc_agent_form() {
 	return c21bs_render_fluent_form( 'agent_form_id', 'agent contact form' );
 }
 
-function c21bs_agent_card( $post ) {
+function c21bs_agent_card( $post, $contact = true ) {
 	$title  = c21bs_meta( $post->ID, 'title' );
 	$phone  = c21bs_meta( $post->ID, 'mobile', c21bs_meta( $post->ID, 'phone' ) );
+	$email  = c21bs_meta( $post->ID, 'email' );
 	$office = c21bs_meta( $post->ID, 'office' );
-	$img    = get_the_post_thumbnail( $post, 'medium_large', array( 'loading' => 'lazy', 'alt' => $post->post_title . ', Century 21 Big Sky' ) );
+	$url    = get_permalink( $post );
+	$role   = implode( ' · ', array_filter( array( $title, $office ? ucfirst( $office ) : '' ) ) );
+	$img    = get_the_post_thumbnail( $post, 'medium_large', array( 'loading' => 'lazy', 'alt' => $post->post_title . ', Century 21 Big Sky Real Estate agent' ) );
 	ob_start();
 	?>
-	<article class="c21-card c21-agent-card">
-		<a class="c21-card__media" href="<?php echo esc_url( get_permalink( $post ) ); ?>" tabindex="-1" aria-hidden="true">
-			<?php echo $img ? $img : '<span class="c21-card__placeholder">Photo coming soon</span>'; // phpcs:ignore ?>
+	<article class="c21-agent">
+		<a class="c21-photo" href="<?php echo esc_url( $url ); ?>" tabindex="-1" aria-hidden="true">
+			<?php echo $img ? $img : '<span class="c21-photo__label">Headshot coming soon</span>'; // phpcs:ignore ?>
 		</a>
-		<div class="c21-card__body">
-			<h3 class="c21-card__title"><a href="<?php echo esc_url( get_permalink( $post ) ); ?>"><?php echo esc_html( $post->post_title ); ?></a></h3>
-			<?php if ( $title ) : ?><p class="c21-card__meta"><?php echo esc_html( $title ); ?></p><?php endif; ?>
-			<?php if ( $office ) : ?><p class="c21-card__meta"><?php echo esc_html( ucfirst( $office ) ); ?> Office</p><?php endif; ?>
-			<?php if ( $phone ) : ?><p class="c21-card__meta"><a href="tel:<?php echo esc_attr( c21bs_tel( $phone ) ); ?>"><?php echo esc_html( $phone ); ?></a></p><?php endif; ?>
-			<a class="c21-link" href="<?php echo esc_url( get_permalink( $post ) ); ?>">View profile<span class="screen-reader-text"> of <?php echo esc_html( $post->post_title ); ?></span></a>
-		</div>
+		<h3 class="c21-h3 c21-agent__name"><a href="<?php echo esc_url( $url ); ?>"><?php echo esc_html( $post->post_title ); ?></a></h3>
+		<?php if ( $role ) : ?><p class="c21-agent__role"><?php echo esc_html( $role ); ?></p><?php endif; ?>
+		<?php if ( $contact && ( $phone || $email ) ) : ?>
+			<p class="c21-agent__contact">
+				<?php if ( $phone ) : ?><a href="tel:<?php echo esc_attr( c21bs_tel( $phone ) ); ?>"><?php echo esc_html( c21bs_phone_display( $phone ) ); ?></a><?php endif; ?>
+				<?php if ( $email ) : ?><a href="mailto:<?php echo esc_attr( $email ); ?>">Email<span class="screen-reader-text"> <?php echo esc_html( $post->post_title ); ?></span></a><?php endif; ?>
+			</p>
+		<?php endif; ?>
 	</article>
 	<?php
 	return ob_get_clean();
 }
 
 function c21bs_sc_agents( $atts ) {
-	$atts = shortcode_atts( array( 'office' => '', 'area' => '', 'limit' => -1 ), $atts );
+	$atts = shortcode_atts( array( 'office' => '', 'area' => '', 'limit' => -1, 'names' => '', 'contact' => '1' ), $atts );
 	$args = array(
 		'post_type'      => 'c21_agent',
 		'posts_per_page' => (int) $atts['limit'],
@@ -127,13 +131,24 @@ function c21bs_sc_agents( $atts ) {
 	if ( $meta ) {
 		$args['meta_query'] = $meta;
 	}
-	$posts = get_posts( $args );
+	if ( $atts['names'] ) {
+		// Hand-picked agents, in the order given. Names not found are skipped.
+		$posts = array();
+		foreach ( array_filter( array_map( 'trim', explode( ',', $atts['names'] ) ) ) as $name ) {
+			$found = get_posts( array( 'post_type' => 'c21_agent', 'title' => $name, 'posts_per_page' => 1, 'no_found_rows' => true ) );
+			if ( $found ) {
+				$posts[] = $found[0];
+			}
+		}
+	} else {
+		$posts = get_posts( $args );
+	}
 	if ( ! $posts ) {
 		return '';
 	}
 	$out = '<div class="c21-grid c21-grid--agents">';
 	foreach ( $posts as $p ) {
-		$out .= c21bs_agent_card( $p );
+		$out .= c21bs_agent_card( $p, '0' !== $atts['contact'] );
 	}
 	return $out . '</div>';
 }
