@@ -121,6 +121,9 @@ function c21bs_sc_plan_button( $atts ) {
 	if ( is_singular( 'c21_agent' ) ) {
 		$atts['label'] = 'Contact ' . c21bs_first_name( get_queried_object_id() );
 		$href          = '#contact';
+	} elseif ( is_singular( 'c21_community' ) ) {
+		$atts['label'] = 'Talk to a ' . c21bs_community_town( get_queried_object_id() ) . ' agent';
+		$href          = '#talk';
 	}
 	return '<a class="' . esc_attr( trim( 'c21-btn ' . $atts['class'] ) ) . '" href="' . esc_attr( $href ) . '">' . esc_html( $atts['label'] ) . '</a>';
 }

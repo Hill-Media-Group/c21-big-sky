@@ -5,12 +5,9 @@
 <!-- wp:template-part {"slug":"header-overlay","tagName":"div","area":"header"} /-->
 <!-- wp:group {"className":"c21-hero__inner","layout":{"type":"default"}} -->
 <div class="wp-block-group c21-hero__inner"><!-- wp:group {"className":"c21-hero__copy","layout":{"type":"default"}} -->
-<div class="wp-block-group c21-hero__copy"><!-- wp:paragraph {"className":"c21-eyebrow c21-hero__eyebrow"} -->
-<p class="c21-eyebrow c21-hero__eyebrow">Real Estate &amp; Community Guide</p>
-<!-- /wp:paragraph -->
-<!-- wp:post-title {"level":1,"className":"c21-display"} /-->
-<!-- wp:post-excerpt {"className":"c21-lead c21-hero__lead"} /-->
-<!-- wp:shortcode -->[c21_community_listings_link]<!-- /wp:shortcode --></div>
+<div class="wp-block-group c21-hero__copy"><!-- wp:shortcode -->[c21_community_eyebrow]<!-- /wp:shortcode -->
+<!-- wp:shortcode -->[c21_community_title]<!-- /wp:shortcode -->
+<!-- wp:shortcode -->[c21_community_lead]<!-- /wp:shortcode --></div>
 <!-- /wp:group -->
 <!-- wp:paragraph {"className":"c21-caption c21-hero__caption"} -->
 <p class="c21-caption c21-hero__caption">[c21_hero_caption]</p>
@@ -18,47 +15,35 @@
 <!-- /wp:group --></section>
 <!-- /wp:group -->
 
-<!-- wp:group {"align":"full","className":"c21-section-nav-wrap","backgroundColor":"grey-light","layout":{"type":"constrained","contentSize":"1240px"}} -->
-<div class="wp-block-group alignfull c21-section-nav-wrap has-grey-light-background-color has-background"><!-- wp:shortcode -->[c21_community_nav]<!-- /wp:shortcode --></div>
+<!-- wp:group {"tagName":"main","className":"c21-community-page","layout":{"type":"default"}} -->
+<main class="wp-block-group c21-community-page"><!-- wp:group {"className":"c21-community-page__crumbs","layout":{"type":"default"}} -->
+<div class="wp-block-group c21-community-page__crumbs"><!-- wp:group {"className":"c21-wrap","layout":{"type":"default"}} -->
+<div class="wp-block-group c21-wrap"><!-- wp:shortcode -->[c21_breadcrumbs]<!-- /wp:shortcode --></div>
+<!-- /wp:group --></div>
 <!-- /wp:group -->
 
-<!-- wp:group {"tagName":"main","style":{"spacing":{"padding":{"top":"var:preset|spacing|40","bottom":"var:preset|spacing|60"}}},"layout":{"type":"constrained","contentSize":"1240px"}} -->
-<main class="wp-block-group" style="padding-top:var(--wp--preset--spacing--40);padding-bottom:var(--wp--preset--spacing--60)"><!-- wp:shortcode -->[c21_breadcrumbs]<!-- /wp:shortcode -->
-<!-- wp:shortcode -->[c21_community_quick_answer]<!-- /wp:shortcode -->
-<!-- wp:shortcode -->[c21_community_homes]<!-- /wp:shortcode -->
-<!-- wp:columns {"className":"c21-community-guide","style":{"spacing":{"blockGap":{"left":"var:preset|spacing|50"}}}} -->
-<div class="wp-block-columns c21-community-guide"><!-- wp:column {"width":"66%"} -->
-<div class="wp-block-column" style="flex-basis:66%"><!-- wp:group {"anchor":"guide","layout":{"type":"default"}} -->
-<div id="guide" class="wp-block-group"><!-- wp:post-content /--></div>
-<!-- /wp:group --></div>
-<!-- /wp:column -->
-<!-- wp:column {"width":"34%","className":"c21-sidebar"} -->
-<div class="wp-block-column c21-sidebar" style="flex-basis:34%"><!-- wp:shortcode -->[c21_community_facts]<!-- /wp:shortcode -->
-<!-- wp:group {"className":"c21-panel","backgroundColor":"grey-light","style":{"spacing":{"padding":{"top":"var:preset|spacing|40","bottom":"var:preset|spacing|40","left":"var:preset|spacing|40","right":"var:preset|spacing|40"}}},"layout":{"type":"default"}} -->
-<div class="wp-block-group c21-panel has-grey-light-background-color has-background" style="padding-top:var(--wp--preset--spacing--40);padding-right:var(--wp--preset--spacing--40);padding-bottom:var(--wp--preset--spacing--40);padding-left:var(--wp--preset--spacing--40)"><!-- wp:heading {"level":2,"fontSize":"large"} -->
-<h2 class="wp-block-heading has-large-font-size">Talk to a local agent</h2>
-<!-- /wp:heading -->
-<!-- wp:paragraph -->
-<p>Questions about a home, a neighborhood or the market? Our agents live and work here.</p>
-<!-- /wp:paragraph -->
-<!-- wp:paragraph -->
-<p><a class="c21-btn" href="#agents">Meet our local agents</a></p>
-<!-- /wp:paragraph --></div>
-<!-- /wp:group --></div>
-<!-- /wp:column --></div>
-<!-- /wp:columns -->
+<!-- wp:shortcode -->[c21_community_glance]<!-- /wp:shortcode -->
 
-<!-- wp:shortcode -->[c21_community_map]<!-- /wp:shortcode -->
-<!-- wp:shortcode -->[c21_faqs]<!-- /wp:shortcode -->
-
-<!-- wp:group {"anchor":"agents","className":"c21-community-agents","layout":{"type":"default"}} -->
-<div id="agents" class="wp-block-group c21-community-agents"><!-- wp:heading -->
-<h2 class="wp-block-heading">Local agents who know this area</h2>
-<!-- /wp:heading -->
-<!-- wp:shortcode -->[c21_community_agents]<!-- /wp:shortcode --></div>
+<!-- wp:group {"tagName":"section","anchor":"guide","className":"c21-community-guide c21-band","layout":{"type":"default"}} -->
+<section id="guide" class="wp-block-group c21-community-guide c21-band"><!-- wp:group {"className":"c21-wrap c21-community-guide__grid","layout":{"type":"default"}} -->
+<div class="wp-block-group c21-wrap c21-community-guide__grid"><!-- wp:group {"tagName":"aside","className":"c21-community-guide__toc","layout":{"type":"default"}} -->
+<aside class="wp-block-group c21-community-guide__toc"><!-- wp:shortcode -->[c21_community_toc]<!-- /wp:shortcode --></aside>
+<!-- /wp:group -->
+<!-- wp:group {"tagName":"article","className":"c21-community-guide__article","layout":{"type":"default"}} -->
+<article class="wp-block-group c21-community-guide__article"><!-- wp:post-content {"className":"c21-guide-body","layout":{"type":"default"}} /-->
+<!-- wp:shortcode -->[c21_community_seasons auto="1"]<!-- /wp:shortcode -->
+<!-- wp:shortcode -->[c21_community_market auto="1"]<!-- /wp:shortcode --></article>
+<!-- /wp:group --></div>
+<!-- /wp:group --></section>
 <!-- /wp:group -->
 
-<!-- wp:shortcode -->[c21_nearby_communities]<!-- /wp:shortcode --></main>
+<!-- wp:shortcode -->[c21_community_listings]<!-- /wp:shortcode -->
+
+<!-- wp:shortcode -->[c21_community_talk]<!-- /wp:shortcode -->
+
+<!-- wp:shortcode -->[c21_community_faq]<!-- /wp:shortcode -->
+
+<!-- wp:shortcode -->[c21_community_nearby]<!-- /wp:shortcode --></main>
 <!-- /wp:group -->
 
 <!-- wp:pattern {"slug":"c21-big-sky/lead-cta"} /-->
