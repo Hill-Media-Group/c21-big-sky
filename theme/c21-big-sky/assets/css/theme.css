@@ -293,7 +293,7 @@
 
 /* Community guide */
 .c21-community-page { --pad-x: clamp(20px, 3.4vw, 48px); }
-.wp-site-blocks > .c21-community-page { margin-block-start: 0; }
+.wp-site-blocks > .c21-community-page, .wp-site-blocks > .c21-community-page + * { margin-block-start: 0; }
 .c21-community-page > *, .c21-community-page .c21-band { margin-block: 0 !important; }
 .c21-community-page .c21-wrap { max-width: var(--container); margin-inline: auto; box-sizing: content-box; }
 .c21-community-page .c21-band, .c21-community-page__crumbs, .c21-community-glance { padding-inline: var(--pad-x); }
@@ -330,7 +330,12 @@
 .c21-guide-body .wp-block-gallery { gap: 24px; margin-block: 32px 52px; }
 .c21-guide-body figure img { display: block; width: 100%; height: auto; }
 .c21-guide-body .wp-block-gallery img { aspect-ratio: 4 / 5; object-fit: cover; }
-.c21-guide-body figcaption, .c21-guide-body .wp-block-gallery .wp-block-image figcaption { position: static; background: none; padding: 10px 0 0; text-align: left; font-family: var(--font-condensed); font-size: 14px; letter-spacing: .04em; color: var(--ink-muted); }
+.c21-guide-body figcaption, .c21-guide-body .wp-block-gallery.has-nested-images figure.wp-block-image figcaption { position: static; background: none; padding: 10px 0 0; margin: 0; max-height: none; overflow: visible; text-align: left; text-shadow: none; font-family: var(--font-condensed); font-size: 14px; line-height: 20px; letter-spacing: .04em; color: var(--ink-muted); }
+.c21-guide-body .wp-block-gallery.has-nested-images figure.wp-block-image { flex-direction: column; align-items: stretch; }
+@media (min-width: 600px) {
+	.c21-guide-body .wp-block-gallery.has-nested-images:not(.columns-1):not(.columns-3):not(.columns-4) figure.wp-block-image:not(#individual-image) { width: calc(50% - 12px); }
+}
+.c21-guide-body .wp-block-gallery.has-nested-images figure.wp-block-image:has(figcaption)::before { display: none; }
 .c21-guide-section { display: flex; flex-direction: column; gap: 20px; scroll-margin-top: 24px; }
 .c21-guide-section > *, .c21-guide-section h2 { margin: 0; }
 .c21-seasons__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); border-top: 1px solid var(--grey-light); }
@@ -354,7 +359,7 @@
 .c21-community-talk__head { display: flex; flex-direction: column; gap: 20px; }
 .c21-community-talk__head > * { margin: 0; }
 .c21-community-talk__head .c21-muted { font-size: 17px; line-height: 28px; }
-.c21-community-talk__agents { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 24px; }
+.c21-community-talk__agents { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 24px 16px; }
 .c21-community-talk__agents .c21-agent { gap: 12px; }
 .c21-community-talk__agents .c21-h3 { font-size: 19px; }
 
