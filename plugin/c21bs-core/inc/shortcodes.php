@@ -407,6 +407,15 @@ add_filter( 'render_block_core/paragraph', function ( $html ) {
 	return false !== strpos( $html, '[c21_' ) ? do_shortcode( $html ) : $html;
 } );
 
+// Shortcode blocks: output the shortcode result as is. Core runs wpautop over it, which wraps
+// links and inline markup in stray <p> tags inside our sections.
+add_filter( 'pre_render_block', function ( $pre, $block ) {
+	if ( null !== $pre || 'core/shortcode' !== ( $block['blockName'] ?? '' ) ) {
+		return $pre;
+	}
+	return do_shortcode( trim( (string) $block['innerHTML'] ) );
+}, 10, 2 );
+
 // Shortcode blocks inside patterns used in templates are not run through do_shortcode by core.
 add_filter( 'render_block_core/shortcode', function ( $html ) {
 	// shortcode_unautop drops the <p> that core wraps around a standalone shortcode.
