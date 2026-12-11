@@ -3,6 +3,7 @@
  * wp c21 seed      Build pages, communities, forms, CRM list/tags and settings. Safe to re-run.
  * wp c21 status    Show what is configured.
  * wp c21 community <slug> [--force-content]   Rebuild one community page from the seed outline.
+ * wp c21 import-agents [--dry-run] [--force-content]   Import agents from the current century21bigsky.com site.
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -140,6 +141,223 @@ class C21BS_CLI {
 			}
 		}
 		WP_CLI::success( "{$c['title']} (#{$id}) " . ( $force ? 'rebuilt.' : 'checked; existing content kept.' ) );
+	}
+
+	/**
+	 * Import agents from the current century21bigsky.com agents page: name, office, bio, email,
+	 * phones, website, social links and headshot. Headshots go into the media library and are set
+	 * as the featured image. Matches existing agents by slug; safe to re-run.
+	 *
+	 * ## OPTIONS
+	 *
+	 * [--dry-run]
+	 * : Show what would be imported without saving.
+	 *
+	 * [--force-content]
+	 * : Overwrite bios and fields on agents that already exist.
+	 *
+	 * [--source=<url>]
+	 * : Agents index page.
+	 * ---
+	 * default: https://www.century21bigsky.com/agents/
+	 * ---
+	 *
+	 * @subcommand import-agents
+	 */
+	public function import_agents( $args, $assoc ) {
+		$dry   = ! empty( $assoc['dry-run'] );
+		$force = ! empty( $assoc['force-content'] );
+		$admin = get_users( array( 'role' => 'administrator', 'number' => 1 ) );
+		if ( $admin ) {
+			wp_set_current_user( $admin[0]->ID );
+		}
+		require_once ABSPATH . 'wp-admin/includes/media.php';
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+		require_once ABSPATH . 'wp-admin/includes/image.php';
+
+		$index = $this->fetch_dom( $assoc['source'] );
+		if ( ! $index ) {
+			WP_CLI::error( 'Could not load ' . $assoc['source'] );
+		}
+		// Walk the page in order: an "X Office" heading sets the office for the agent links after it.
+		$xp     = new DOMXPath( $index );
+		$office = '';
+		$agents = array();
+		foreach ( $xp->query( '//h1|//h2|//h3|//h4|//a[@href]' ) as $node ) {
+			$text = trim( preg_replace( '/\s+/', ' ', $node->textContent ) );
+			if ( 'a' !== $node->nodeName ) {
+				if ( preg_match( '/^(Polson|Plains) Office$/i', $text, $m ) ) {
+					$office = strtolower( $m[1] );
+				}
+				continue;
+			}
+			$href = $node->getAttribute( 'href' );
+			if ( preg_match( '#/agents/([a-z0-9-]+)/?$#', $href, $m ) && empty( $agents[ $m[1] ] ) ) {
+				$agents[ $m[1] ] = array( 'url' => $href, 'office' => $office, 'order' => count( $agents ) + 1 );
+			}
+		}
+		if ( ! $agents ) {
+			WP_CLI::error( 'No agent links found.' );
+		}
+		WP_CLI::log( count( $agents ) . ' agents found.' );
+
+		foreach ( $agents as $slug => $a ) {
+			$d = $this->parse_agent( $a['url'] );
+			if ( ! $d ) {
+				WP_CLI::warning( "Skipped {$slug}: page did not load." );
+				continue;
+			}
+			$d['office'] = $a['office'];
+			// No office heading on the index: use the office line's exchange (883 Polson, 826 Plains).
+			if ( ! $d['office'] && preg_match( '/406\D*(883|826)/', $d['phone'], $m ) ) {
+				$d['office'] = '826' === $m[1] ? 'plains' : 'polson';
+			}
+			$summary     = sprintf( '%s | %s | %s | mobile %s | office %s | %d bio paragraphs | %s', $d['name'], $d['office'] ?: '?', $d['email'] ?: '-', $d['mobile'] ?: '-', $d['phone'] ?: '-', count( $d['bio'] ), $d['image'] ? basename( $d['image'] ) : 'no photo' );
+			if ( $dry ) {
+				WP_CLI::log( '[dry run] ' . $summary );
+				continue;
+			}
+
+			$content = implode( "\n\n", array_map( array( $this, 'p' ), array_map( 'esc_html', $d['bio'] ) ) );
+			$id      = $this->upsert( 'c21_agent', $slug, $d['name'], $content, $force, $a['order'] );
+			if ( is_wp_error( $id ) || ! $id ) {
+				WP_CLI::warning( "Could not save {$slug}." );
+				continue;
+			}
+			update_post_meta( $id, '_c21_source_url', esc_url_raw( $a['url'] ) );
+			$fields = array(
+				'office'    => $d['office'],
+				'email'     => $d['email'],
+				'phone'     => $d['phone'],
+				'mobile'    => $d['mobile'],
+				'website'   => $d['website'],
+				'facebook'  => $d['social']['facebook'] ?? '',
+				'instagram' => $d['social']['instagram'] ?? '',
+				'linkedin'  => $d['social']['linkedin'] ?? '',
+				'youtube'   => $d['social']['youtube'] ?? '',
+			);
+			foreach ( $fields as $k => $v ) {
+				if ( '' !== $v && ( $force || '' === c21bs_meta( $id, $k ) ) ) {
+					c21bs_update_meta( $id, $k, $v );
+				}
+			}
+			// Headshot: into the media library once, then set as the featured image.
+			if ( $d['image'] && get_post_meta( $id, '_c21_source_image', true ) !== $d['image'] ) {
+				$att = media_sideload_image( $d['image'], $id, $d['name'] . ', Century 21 Big Sky', 'id' );
+				if ( is_wp_error( $att ) ) {
+					WP_CLI::warning( "{$slug}: headshot failed: " . $att->get_error_message() );
+				} else {
+					update_post_meta( $att, '_wp_attachment_image_alt', $d['name'] . ', Century 21 Big Sky real estate agent' );
+					set_post_thumbnail( $id, $att );
+					update_post_meta( $id, '_c21_source_image', $d['image'] );
+				}
+			}
+			WP_CLI::log( "#{$id} " . $summary );
+		}
+		WP_CLI::success( $dry ? 'Dry run complete. Nothing saved.' : 'Agents imported.' );
+	}
+
+	private function fetch_dom( $url ) {
+		$res = wp_remote_get( $url, array( 'timeout' => 30, 'user-agent' => 'Mozilla/5.0 (compatible; C21BigSkyMigration/1.0)' ) );
+		if ( is_wp_error( $res ) || 200 !== wp_remote_retrieve_response_code( $res ) ) {
+			return null;
+		}
+		$dom = new DOMDocument();
+		libxml_use_internal_errors( true );
+		$dom->loadHTML( '<?xml encoding="utf-8"?>' . wp_remote_retrieve_body( $res ) );
+		libxml_clear_errors();
+		return $dom;
+	}
+
+	/**
+	 * Read one agent profile (iHomefinder "rep" agent template on the current site).
+	 */
+	private function parse_agent( $url ) {
+		$dom = $this->fetch_dom( $url );
+		if ( ! $dom ) {
+			return null;
+		}
+		$xp   = new DOMXPath( $dom );
+		$text = function ( $node ) {
+			return trim( preg_replace( '/\s+/u', ' ', html_entity_decode( $node->textContent, ENT_QUOTES, 'UTF-8' ) ) );
+		};
+		$cls  = function ( $c ) {
+			return "contains(concat(' ', normalize-space(@class), ' '), ' {$c} ')";
+		};
+		$d = array( 'name' => '', 'image' => '', 'email' => '', 'phone' => '', 'mobile' => '', 'website' => '', 'social' => array(), 'bio' => array() );
+
+		$og = $xp->query( '//meta[@property="og:title"]/@content' );
+		if ( $og->length ) {
+			$d['name'] = trim( preg_replace( '/\s+[-–|].*$/u', '', $og->item( 0 )->nodeValue ) );
+		}
+		$img = $xp->query( '//*[' . $cls( 'single-agent-thumbnail' ) . ']//img' );
+		if ( $img->length ) {
+			$src = $img->item( 0 )->getAttribute( 'data-src' ) ?: $img->item( 0 )->getAttribute( 'src' );
+			// Drop the WordPress size suffix to get the uploaded original.
+			$d['image'] = preg_replace( '/-\d+x\d+(\.[a-z]+)$/i', '$1', $src );
+		}
+		$mail = $xp->query( '//*[' . $cls( 'rep-agent-contact-information' ) . ']//a[starts-with(@href,"mailto:")]' );
+		if ( $mail->length ) {
+			$d['email'] = sanitize_email( substr( $mail->item( 0 )->getAttribute( 'href' ), 7 ) );
+		}
+		$phones = $xp->query( '//*[' . $cls( 'rep-agent-phones' ) . ']' );
+		if ( $phones->length ) {
+			$t = $text( $phones->item( 0 ) );
+			if ( preg_match_all( '/(Mobile|Cell|Office|Direct|Phone|Fax)\s*:?\s*(\(?\d{3}\)?[\s.-]*\d{3}[\s.-]*\d{4})/i', $t, $m, PREG_SET_ORDER ) ) {
+				foreach ( $m as $row ) {
+					$label = strtolower( $row[1] );
+					if ( in_array( $label, array( 'mobile', 'cell' ), true ) && ! $d['mobile'] ) {
+						$d['mobile'] = $row[2];
+					} elseif ( in_array( $label, array( 'office', 'direct', 'phone' ), true ) && ! $d['phone'] ) {
+						$d['phone'] = $row[2];
+					}
+				}
+			}
+		}
+		$web = $xp->query( '//*[' . $cls( 'rep-agent-website' ) . ']//a[@href]' );
+		if ( $web->length ) {
+			$d['website'] = esc_url_raw( $web->item( 0 )->getAttribute( 'href' ) );
+		}
+		foreach ( $xp->query( '//*[' . $cls( 'rep-agent-social-networks' ) . ']//a[@href]' ) as $a ) {
+			$h = $a->getAttribute( 'href' );
+			foreach ( array( 'facebook', 'instagram', 'linkedin', 'youtube' ) as $net ) {
+				if ( false !== stripos( $h, $net . '.com' ) && empty( $d['social'][ $net ] ) ) {
+					$d['social'][ $net ] = esc_url_raw( $h );
+				}
+			}
+		}
+		// Bio: paragraphs that come after the contact block and before the "<Name>'s Listings" heading.
+		$contact = $xp->query( '//*[' . $cls( 'rep-agent-contact-information' ) . ']' )->item( 0 );
+		$after   = false;
+		foreach ( $xp->query( '//p|//h2|//h3|//h4|//*[' . $cls( 'rep-agent-contact-information' ) . ']' ) as $node ) {
+			if ( $contact && $node->isSameNode( $contact ) ) {
+				$after = true;
+				continue;
+			}
+			if ( ! $after || ( $contact && $this->is_inside( $node, $contact ) ) ) {
+				continue;
+			}
+			$t = $text( $node );
+			if ( 'p' !== $node->nodeName ) {
+				if ( preg_match( "/'s Listings$/u", $t ) || preg_match( '/’s Listings$/u', $t ) ) {
+					break;
+				}
+				continue;
+			}
+			if ( mb_strlen( $t ) > 1 ) {
+				$d['bio'][] = $t;
+			}
+		}
+		return $d['name'] ? $d : null;
+	}
+
+	private function is_inside( $node, $ancestor ) {
+		for ( $n = $node->parentNode; $n; $n = $n->parentNode ) {
+			if ( $n->isSameNode( $ancestor ) ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	public function status() {
