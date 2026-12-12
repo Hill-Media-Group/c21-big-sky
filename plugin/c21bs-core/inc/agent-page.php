@@ -188,11 +188,16 @@ function c21bs_sc_agent_listings() {
 	if ( ! $url && ! $embed ) {
 		return c21bs_editor_note( 'add a listings link or IDX embed for ' . $first . '. The listings section is hidden until then.' );
 	}
+	// The embed can be an IDX shortcode (Optima Express listing gallery for this agent) or raw embed code.
+	$embed = $embed ? trim( do_shortcode( $embed ) ) : '';
+	if ( ! $url && '' === trim( wp_strip_all_tags( $embed, true ) ) && false === stripos( $embed, '<img' ) && false === stripos( $embed, '<iframe' ) && false === stripos( $embed, '<script' ) ) {
+		return c21bs_editor_note( 'the IDX listings for ' . $first . ' returned nothing (no active listings, or the shortcode needs checking). The listings section is hidden until then.' );
+	}
 	$out  = '<section id="listings" class="c21-agent-listings c21-band" aria-labelledby="listings-h"><div class="c21-wrap">';
 	$out .= '<div class="c21-section-head"><h2 id="listings-h" class="c21-h1">' . esc_html( c21bs_possessive( $first ) ) . ' current listings</h2>';
 	$out .= $url ? '<a class="c21-link" href="' . esc_url( $url ) . '">See all of ' . esc_html( c21bs_possessive( $first ) ) . ' listings</a>' : '';
 	$out .= '</div>';
-	$out .= $embed ? '<div class="c21-idx c21-agent-listings__embed">' . $embed . '</div>' : ''; // phpcs:ignore -- saved raw only by users with unfiltered_html (see filter below).
+	$out .= '' !== $embed ? '<div class="c21-idx c21-agent-listings__embed">' . $embed . '</div>' : ''; // phpcs:ignore -- saved raw only by users with unfiltered_html (see filter below).
 	return $out . '</div></section>';
 }
 

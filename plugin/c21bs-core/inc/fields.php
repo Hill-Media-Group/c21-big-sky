@@ -25,7 +25,7 @@ function c21bs_agent_fields() {
 		'community'   => array( 'Community ties (optional: years in the area, local groups, what they love about living here)', 'textarea', 'Raised in Polson, coaches youth hockey, has fished the Flathead for 30 years.' ),
 		'agent_faqs'       => array( 'Questions they hear most from people moving here (blank line between each. Format: Q: question / A: answer)', 'textarea', "Q: Is lakefront worth the premium?\nA: ..." ),
 		'listings_url'     => array( 'Link to all of their listings (MLS/IDX search)', 'url', '' ),
-		'listings_embed'   => array( 'Their listings: IDX embed code (optional)', 'textarea', '' ),
+		'listings_embed'   => array( 'Their listings: Optima Express shortcode for this agent (build it under Optima Express > Shortcodes: listing gallery, agent listings) or other IDX embed code', 'textarea', '' ),
 		'reviews'          => array( 'Client reviews (blank line between each. Review text, then a last line starting with a dash for the name, e.g. - Sarah, moved from Denver)', 'textarea', '' ),
 		'reviews_url'      => array( 'Link to all reviews (leave empty to use the office Google Business Profile)', 'url', '' ),
 		'contact_headline' => array( 'Contact section headline', 'text', 'Thinking about Polson or the lake? Start with a question.' ),
