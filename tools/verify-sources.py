@@ -47,7 +47,7 @@ def page_text(ctype, body):
         return ''
     if 'pdf' in ctype or body[:4] == b'%PDF':
         # Crude: pull readable runs out of the PDF; good enough for phone numbers and figures.
-        return ' '.join(re.findall(rb'[ -~]{4,}', body)[:200000]).decode('latin-1')
+        return b' '.join(re.findall(rb'[ -~]{4,}', body)[:200000]).decode('latin-1')
     t = body.decode('utf-8', 'replace')
     t = re.sub(r'(?is)<(script|style)[^>]*>.*?</\1>', ' ', t)
     t = re.sub(r'<[^>]+>', ' ', t)
