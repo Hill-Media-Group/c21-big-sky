@@ -362,7 +362,34 @@ function c21bs_sc_community_talk() {
 			. ( $role ? '<span class="c21-agent__role">' . esc_html( $role ) . '</span>' : '' ) . '</a>';
 	}
 	$out .= '</div>';
+	$out .= c21bs_community_all_agents_link( $office );
 	return $out . '</div></section>';
+}
+
+/**
+ * "Meet all N agents" link under the talk section: the office's group on the agents page,
+ * or the whole directory when no office is known.
+ */
+function c21bs_community_all_agents_link( $office ) {
+	$url = get_post_type_archive_link( 'c21_agent' );
+	if ( ! $url ) {
+		return '';
+	}
+	$label = 'Meet all our agents';
+	if ( $office && ! empty( $office['key'] ) ) {
+		$count = count( get_posts( array(
+			'post_type'      => 'c21_agent',
+			'posts_per_page' => -1,
+			'fields'         => 'ids',
+			'no_found_rows'  => true,
+			'meta_query'     => array( array( 'key' => 'c21_office', 'value' => c21bs_office_match_values( $office ), 'compare' => 'IN' ) ),
+		) ) );
+		if ( $count ) {
+			$url  .= '#' . $office['key'] . '-office';
+			$label = 'Meet all ' . $count . ' ' . $office['city'] . ' office agents';
+		}
+	}
+	return '<p class="c21-community-talk__all"><a class="c21-link" href="' . esc_url( $url ) . '">' . esc_html( $label ) . ' <span aria-hidden="true">→</span></a></p>';
 }
 
 function c21bs_sc_community_faq() {

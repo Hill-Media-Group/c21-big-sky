@@ -362,6 +362,8 @@
 .c21-community-talk__agents { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 24px 16px; }
 .c21-community-talk__agents .c21-agent { gap: 12px; }
 .c21-community-talk__agents .c21-h3 { font-size: 19px; }
+.c21-community-talk__all { grid-column: 1 / -1; margin: 0; text-align: right; }
+@media (max-width: 781px) { .c21-community-talk__all { text-align: left; } }
 
 .c21-community-faq { padding-top: 0; }
 .c21-community-faq__grid { border-top: 1px solid var(--grey-light); padding-top: 96px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 48px 96px; align-items: start; }
