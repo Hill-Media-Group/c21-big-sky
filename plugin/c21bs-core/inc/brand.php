@@ -112,12 +112,13 @@ function c21bs_sc_utility_bar() {
 }
 
 /**
- * [c21_plan_button class="c21-btn--dark"]: the one header action. Jumps to the
- * "Plan your move" form (#plan) that every template carries.
+ * [c21_plan_button class="c21-btn--dark"]: the one header action. Opens the Plan Your Move
+ * page (or jumps to its form when already there). Agent and community pages jump to their own form.
  */
 function c21bs_sc_plan_button( $atts ) {
 	$atts = shortcode_atts( array( 'class' => '', 'label' => 'Plan your move' ), $atts );
-	$href = '#plan';
+	$plan = get_page_by_path( 'plan-your-move' );
+	$href = ( $plan && 'publish' === $plan->post_status && ! is_page( $plan->ID ) ) ? get_permalink( $plan ) : '#plan';
 	if ( is_singular( 'c21_agent' ) ) {
 		$atts['label'] = 'Contact ' . c21bs_first_name( get_queried_object_id() );
 		$href          = '#contact';

@@ -26,7 +26,7 @@ add_action( 'acf/include_fields', function () {
 				'return_format' => 'id',
 				'preview_size'  => 'medium',
 				'library'       => 'all',
-				'instructions'  => 'Wide landscape photo, at least 2400px wide. Also used as the video poster. Leave empty to use the featured image.',
+				'instructions'  => 'Wide landscape photo, at least 2400px wide. Also used as the video poster. Agents: a photo that shows their personality (fishing, on the lake, at a local event). Leave empty to use the featured image (agents: their office photo).',
 			),
 			array(
 				'key'           => 'field_c21_hero_video',
@@ -51,6 +51,8 @@ add_action( 'acf/include_fields', function () {
 			array( array( 'param' => 'page_type', 'operator' => '==', 'value' => 'front_page' ) ),
 			array( array( 'param' => 'post_type', 'operator' => '==', 'value' => 'c21_community' ) ),
 			array( array( 'param' => 'post_type', 'operator' => '==', 'value' => 'c21_office' ) ),
+			array( array( 'param' => 'post_type', 'operator' => '==', 'value' => 'c21_agent' ) ),
+			array( array( 'param' => 'post_type', 'operator' => '==', 'value' => 'page' ) ),
 		),
 		'position'   => 'acf_after_title',
 		'menu_order' => -10,
@@ -74,10 +76,23 @@ function c21bs_hero_media( $post_id = 0 ) {
 	$post_id = $post_id ? $post_id : c21bs_hero_post_id();
 	$empty   = array( 'image' => 0, 'video' => '', 'type' => '', 'caption' => '' );
 	if ( ! $post_id ) {
-		return $empty;
+		$ph = function_exists( 'c21bs_placeholder_hero_key' ) ? c21bs_photo_id( c21bs_placeholder_hero_key() ) : 0;
+		return $ph ? array( 'image' => $ph, 'video' => '', 'type' => '', 'caption' => '' ) : $empty;
 	}
 	$image = (int) c21bs_meta( $post_id, 'hero_image' );
-	$image = $image ? $image : (int) get_post_thumbnail_id( $post_id );
+	if ( ! $image && 'c21_agent' === get_post_type( $post_id ) ) {
+		// An agent's featured image is the headshot, never a hero. Fall back to their office's photo.
+		$office = function_exists( 'c21bs_agent_office' ) ? c21bs_agent_office( $post_id ) : null;
+		if ( $office && ! empty( $office['id'] ) ) {
+			$image = (int) c21bs_meta( $office['id'], 'hero_image' );
+			$image = $image ? $image : (int) get_post_thumbnail_id( $office['id'] );
+		}
+	} elseif ( ! $image ) {
+		$image = (int) get_post_thumbnail_id( $post_id );
+	}
+	if ( ! $image && function_exists( 'c21bs_placeholder_hero_key' ) && is_singular() ) {
+		$image = c21bs_photo_id( c21bs_placeholder_hero_key() );
+	}
 	$vid   = (int) c21bs_meta( $post_id, 'hero_video' );
 	$video = $vid ? (string) wp_get_attachment_url( $vid ) : '';
 	if ( ! $image && ! $video ) {

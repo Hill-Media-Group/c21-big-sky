@@ -329,7 +329,7 @@
 .c21-guide-body figure { margin: 0; }
 .c21-guide-body .wp-block-gallery { gap: 24px; --wp--style--unstable-gallery-gap: 24px; margin-block: 32px 52px; }
 .c21-guide-body figure img { display: block; width: 100%; height: auto; }
-.c21-guide-body .wp-block-gallery img { aspect-ratio: 4 / 5; object-fit: cover; }
+.c21-guide-body .wp-block-gallery img { aspect-ratio: 3 / 2; object-fit: cover; }
 .c21-guide-body figcaption, .c21-guide-body .wp-block-gallery.has-nested-images figure.wp-block-image figcaption { position: static; background: none; padding: 10px 0 0; margin: 0; max-height: none; overflow: visible; text-align: left; text-shadow: none; font-family: var(--font-condensed); font-size: 14px; line-height: 20px; letter-spacing: .04em; color: var(--ink-muted); }
 .c21-guide-body .wp-block-gallery.has-nested-images figure.wp-block-image { flex-direction: column; align-items: stretch; }
 @media (min-width: 600px) {
@@ -393,3 +393,164 @@
 /* Photo slots filled from the media library */
 .c21-photo--has-img.c21-photo--tall, .c21-photo--has-img.c21-photo--fill { position: relative; }
 .c21-photo--has-img.c21-photo--tall img, .c21-photo--has-img.c21-photo--fill img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+/* Content pages: Plan Your Move, Move to Montana, guide chapters, Search Homes, Sell, Agents */
+.c21-page { --pad-x: clamp(20px, 3.4vw, 48px); }
+.wp-site-blocks > .c21-page, .wp-site-blocks > .c21-page + * { margin-block-start: 0; }
+.c21-page > *, .c21-page .c21-band { margin-block: 0 !important; }
+.c21-page .c21-wrap { max-width: var(--container); margin-inline: auto; box-sizing: content-box; }
+.c21-page .c21-band, .c21-page-crumbs { padding-inline: var(--pad-x); }
+.c21-page-crumbs { padding-block: 20px; border-bottom: 1px solid var(--grey-light); }
+.c21-page .c21-breadcrumbs { margin: 0; }
+.c21-page .c21-section-head { margin-bottom: 56px; }
+.c21-page .c21-section-intro { gap: 20px; }
+.c21-page .c21-section-intro > * { margin: 0; }
+.c21-band--grey { background: var(--grey-light); }
+.c21-page > .c21-stats { margin: 0; }
+.c21-page-body > * { margin-block: 0 0 20px; }
+.c21-page-body:empty { display: none; }
+
+/* Numbered step cards */
+.c21-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); counter-reset: none; }
+.c21-steps--three { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.c21-steps__item { margin: 0; display: flex; }
+.c21-steps__card { flex: 1; display: flex; flex-direction: column; gap: 14px; padding: 36px 32px 32px; background: var(--white); border-top: 2px solid var(--gold); color: var(--ink); text-decoration: none; box-shadow: 0 0 0 1px var(--grey-light) inset; transition: box-shadow .2s ease-out; }
+.c21-band--grey .c21-steps__card { box-shadow: none; }
+a.c21-steps__card:hover { box-shadow: 0 0 0 1px var(--gold) inset; }
+a.c21-steps__card:hover .c21-h3 { text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 6px; }
+.c21-steps__num { font-family: var(--font-condensed); font-size: 44px; line-height: 44px; color: var(--gold-dark); }
+.c21-steps__text { color: var(--ink-muted); font-size: 16px; line-height: 26px; flex: 1; }
+.c21-steps__card .c21-link { align-self: flex-start; }
+
+/* Community cards (Plan Your Move, guide hub, search) */
+.c21-community-links { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+.c21-community-link { display: flex; flex-direction: column; gap: 14px; color: var(--ink); text-decoration: none; }
+.c21-community-link .c21-photo { aspect-ratio: 4 / 3; }
+.c21-community-link__body { display: flex; flex-direction: column; gap: 4px; }
+.c21-community-link__body .c21-eyebrow { margin: 0; color: var(--ink-muted); }
+.c21-community-link:hover .c21-h3 { text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 6px; }
+.c21-community-links__all { margin: 40px 0 0; }
+
+/* Property type tiles */
+.c21-tiles { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.c21-tile { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; color: var(--white); text-decoration: none; background: var(--ink); }
+.c21-tile .c21-photo { position: absolute; inset: 0; background: #3a3a3c; }
+.c21-tile .c21-photo img { transition: transform .4s ease-out; }
+.c21-tile::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(37,37,38,.85), rgba(37,37,38,0) 60%); }
+.c21-tile__body { position: absolute; left: 24px; right: 24px; bottom: 22px; z-index: 1; display: flex; flex-direction: column; gap: 6px; }
+.c21-tile__body .c21-h3 { color: var(--white); }
+.c21-tile__text { font-size: 15px; line-height: 22px; color: var(--on-dark-muted); }
+.c21-tile:hover .c21-photo img { transform: scale(1.03); }
+
+/* Split heading + text */
+.c21-split-text { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 32px 96px; align-items: start; }
+.c21-split-text .c21-section-head { margin: 0; }
+
+/* Move to Montana hub */
+.c21-guide-hub__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 56px 96px; align-items: start; }
+.c21-guide-hub__lead .c21-guide-body { font-size: 18px; line-height: 30px; }
+.c21-guide-hub__chapters { display: flex; flex-direction: column; gap: 20px; }
+.c21-guide-hub__chapters > * { margin: 0; }
+.c21-guide-hub__faq, .c21-sell-page__faq { padding-top: 0; }
+.c21-page-faq { border-top: 1px solid var(--grey-light); padding-top: 96px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 40px 96px; align-items: start; }
+.c21-page-faq > * { margin: 0; }
+.c21-community-guide__article .c21-page-faq { padding-top: 64px; grid-template-columns: 1fr; }
+
+/* Guide chapter */
+.c21-guide-body .c21-sources { border-top: 1px solid var(--grey-light); padding-top: 20px; font-size: 15px; line-height: 24px; color: var(--ink-muted); }
+.c21-guide-body .c21-sources a { color: var(--ink); }
+.c21-guide-body .c21-answer { font-family: var(--font-display); font-size: clamp(20px, 1.8vw, 24px); line-height: 1.5; border-left: 2px solid var(--gold); padding-left: 24px; }
+.c21-guide-nav { display: grid; grid-template-columns: 1fr auto 1fr; gap: 24px; align-items: center; border-top: 2px solid var(--ink); padding-top: 32px; }
+.c21-guide-nav__link { display: flex; flex-direction: column; gap: 6px; color: var(--ink); text-decoration: none; }
+.c21-guide-nav__link--next { text-align: right; }
+.c21-guide-nav__link .c21-eyebrow { margin: 0; color: var(--ink-muted); }
+.c21-guide-nav__link:hover .c21-h3 { color: var(--gold-dark); }
+.c21-guide-updated { color: var(--ink-muted); }
+.c21-guide-updated::before { content: "Last updated "; }
+
+/* Search homes */
+.c21-search-page__search .c21-idx { margin: 0; }
+.c21-search-page__why .c21-section-head { align-items: flex-end; }
+
+/* Agents directory */
+.c21-agents-office { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: 48px 72px; align-items: start; padding-block: 72px; border-top: 1px solid var(--grey-light); }
+.c21-agents-office:first-child { border-top: 0; padding-top: 0; }
+.c21-agents-office:last-child { padding-bottom: 0; }
+.c21-agents-office__head { position: sticky; top: 24px; display: flex; flex-direction: column; gap: 14px; }
+.c21-agents-office__head > * { margin: 0; }
+.c21-agents-office__phone { font-family: var(--font-condensed); font-size: 24px; color: var(--ink); text-decoration: none; }
+.c21-agents-office__phone:hover { color: var(--gold-dark); }
+.c21-agents-office__grid > * { margin: 0; }
+@media (max-width: 900px) {
+	.c21-agents-office { grid-template-columns: 1fr; padding-block: 56px; }
+	.c21-agents-office__head { position: static; }
+	.c21-guide-nav { grid-template-columns: 1fr; text-align: left; }
+	.c21-guide-nav__link--next { text-align: left; }
+	.c21-page-faq { padding-top: 64px; }
+}
+
+/* Guide articles: card lists, tables, resources */
+.c21-guide-body h3 { font-family: var(--font-display); font-weight: 500; font-size: 21px; line-height: 28px; }
+.c21-guide-body .wp-block-list { padding-left: 1.2em; }
+.c21-guide-body .wp-block-list li { margin-bottom: 8px; }
+.c21-guide-body .c21-card-list { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 16px; }
+.c21-guide-body .c21-card-list li { margin: 0; display: flex; flex-direction: column; gap: 8px; padding: 22px 22px 20px; background: var(--white); box-shadow: 0 0 0 1px var(--grey-light) inset; border-top: 2px solid var(--gold); }
+.c21-guide-body .c21-card-list li strong { font-family: var(--font-display); font-weight: 500; font-size: 18px; line-height: 24px; }
+.c21-guide-body .c21-card-list li span { font-size: 15px; line-height: 24px; color: var(--ink-muted); flex: 1; }
+.c21-guide-body .c21-card-list li a { align-self: flex-start; font-family: var(--font-condensed); font-weight: 600; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--gold); padding-bottom: 2px; }
+.c21-guide-body .c21-card-list li a:hover { color: var(--gold-dark); }
+.c21-guide-body .c21-card-list--compact li { border-top-width: 1px; border-top-color: var(--grey-light); padding: 18px 20px; }
+.c21-guide-body .c21-table, .c21-guide-body .wp-block-table { margin: 0; overflow-x: auto; }
+.c21-guide-body table { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 24px; }
+.c21-guide-body th { text-align: left; font-family: var(--font-condensed); font-weight: 500; font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-muted); padding: 0 16px 12px 0; border-bottom: 2px solid var(--ink); }
+.c21-guide-body td { padding: 14px 16px 14px 0; border-bottom: 1px solid var(--grey-light); vertical-align: top; }
+.c21-guide-body td a { color: var(--ink); text-decoration-color: var(--gold); text-underline-offset: 4px; }
+.c21-guide-body .c21-meta { font-size: 14px; line-height: 22px; color: var(--ink-muted); }
+.c21-guide-body > p a { color: var(--ink); text-decoration-color: var(--gold); text-underline-offset: 4px; }
+
+.c21-community-resources { padding: 28px var(--pad-x); background: var(--grey-light); }
+.c21-community-resources__inner { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px; }
+.c21-community-resources__inner .c21-eyebrow { margin: 0; color: var(--ink-muted); }
+.c21-community-resources ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.c21-community-resources a { display: inline-block; padding: 9px 14px; background: var(--white); color: var(--ink); text-decoration: none; font-family: var(--font-condensed); font-size: 15px; letter-spacing: .04em; }
+.c21-community-resources a::after { content: " \2197"; color: var(--gold-dark); }
+.c21-community-resources a:hover { background: var(--ink); color: var(--white); }
+.c21-community-page .c21-community-glance { padding-bottom: 72px; }
+
+/* Agent profile: personality hero, small headshot card, approach, involvement */
+.c21-hero--agent { min-height: 640px; }
+.c21-hero--agent .c21-hero__copy .wp-block-buttons { display: flex; flex-wrap: wrap; gap: 16px; }
+.c21-agent-card { padding: 0 var(--pad-x); }
+.c21-agent-card__grid { display: grid; grid-template-columns: 200px 1fr; gap: 32px 48px; align-items: center; padding: 40px 0; border-bottom: 1px solid var(--grey-light); }
+.c21-agent-card__photo { aspect-ratio: 4 / 5; margin-top: -120px; position: relative; z-index: 3; box-shadow: 0 0 0 6px var(--white); }
+.c21-agent-card__photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.c21-agent-card__body { display: flex; flex-direction: column; gap: 20px; }
+.c21-agent-card__name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; }
+.c21-agent-card__name .c21-h2 { margin: 0; }
+.c21-agent-card__name .c21-eyebrow { margin: 0; color: var(--ink-muted); }
+.c21-agent-card__contact { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px 32px; }
+.c21-agent-card__cell { display: flex; flex-direction: column; gap: 4px; }
+.c21-agent-card__cell .c21-eyebrow { margin: 0; color: var(--ink-muted); }
+.c21-agent-card__cell a, .c21-agent-card__cell span:not(.c21-eyebrow) { color: var(--ink); text-decoration: none; font-size: 16px; overflow-wrap: anywhere; }
+.c21-agent-card__cell a.c21-agent-card__phone { font-family: var(--font-condensed); font-size: 22px; }
+.c21-agent-card__cell a:hover { color: var(--gold-dark); }
+.c21-agent-card__meta { margin: 0; font-family: var(--font-condensed); font-size: 14px; letter-spacing: .06em; color: var(--ink-muted); }
+.c21-agent-card__meta a { color: inherit; }
+.c21-agent-approach .c21-section-intro, .c21-agent-involvement .c21-section-intro { margin-bottom: 48px; }
+.c21-involvement { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 0 48px; }
+.c21-involvement__item { display: flex; flex-direction: column; gap: 8px; padding: 28px 0; border-top: 1px solid var(--grey-light); }
+.c21-involvement__item .c21-eyebrow { margin: 0; color: var(--gold-dark); }
+.c21-involvement__item p { margin: 0; color: var(--ink-muted); font-size: 16px; line-height: 26px; }
+.c21-involvement__photos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 16px; margin-top: 40px; }
+.c21-involvement__photo { margin: 0; }
+.c21-involvement__photo img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.c21-involvement__photo figcaption { padding-top: 8px; font-family: var(--font-condensed); font-size: 14px; color: var(--ink-muted); }
+@media (max-width: 700px) {
+	.c21-hero--agent { min-height: 560px; }
+	.c21-agent-card__grid { grid-template-columns: 120px 1fr; gap: 20px; padding: 24px 0; align-items: start; }
+	.c21-agent-card__photo { margin-top: -64px; }
+	.c21-agent-card__contact { grid-column: 1 / -1; }
+	.c21-agent-card__body { display: contents; }
+	.c21-agent-card__name { flex-direction: column; gap: 6px; align-self: end; }
+	.c21-agent-card__meta { grid-column: 1 / -1; }
+}

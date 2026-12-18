@@ -1,11 +1,24 @@
-<!-- wp:template-part {"slug":"header","tagName":"header","area":"header"} /-->
+<!-- wp:template-part {"slug":"utility-bar","tagName":"div"} /-->
+
+<!-- wp:group {"tagName":"section","className":"c21-hero c21-hero--page c21-hero--agent c21-on-dark","align":"full","layout":{"type":"default"}} -->
+<section class="wp-block-group alignfull c21-hero c21-hero--page c21-hero--agent c21-on-dark">
+<!-- wp:template-part {"slug":"header-overlay","tagName":"div","area":"header"} /-->
+<!-- wp:group {"className":"c21-hero__inner","layout":{"type":"default"}} -->
+<div class="wp-block-group c21-hero__inner"><!-- wp:group {"className":"c21-hero__copy","layout":{"type":"default"}} -->
+<div class="wp-block-group c21-hero__copy"><!-- wp:shortcode -->[c21_agent_hero_copy]<!-- /wp:shortcode --></div>
+<!-- /wp:group -->
+<!-- wp:paragraph {"className":"c21-caption c21-hero__caption"} -->
+<p class="c21-caption c21-hero__caption">[c21_hero_caption]</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group --></section>
+<!-- /wp:group -->
 
 <!-- wp:group {"tagName":"main","className":"c21-agent-page","layout":{"type":"default"}} -->
 <main class="wp-block-group c21-agent-page"><!-- wp:group {"className":"c21-wrap c21-agent-page__crumbs","layout":{"type":"default"}} -->
 <div class="wp-block-group c21-wrap c21-agent-page__crumbs"><!-- wp:shortcode -->[c21_breadcrumbs]<!-- /wp:shortcode --></div>
 <!-- /wp:group -->
 
-<!-- wp:shortcode -->[c21_agent_profile]<!-- /wp:shortcode -->
+<!-- wp:shortcode -->[c21_agent_card]<!-- /wp:shortcode -->
 
 <!-- wp:shortcode -->[c21_agent_facts]<!-- /wp:shortcode -->
 
@@ -20,6 +33,10 @@
 <!-- /wp:group --></div>
 <!-- /wp:group --></section>
 <!-- /wp:group -->
+
+<!-- wp:shortcode -->[c21_agent_approach]<!-- /wp:shortcode -->
+
+<!-- wp:shortcode -->[c21_agent_involvement]<!-- /wp:shortcode -->
 
 <!-- wp:shortcode -->[c21_agent_questions]<!-- /wp:shortcode -->
 

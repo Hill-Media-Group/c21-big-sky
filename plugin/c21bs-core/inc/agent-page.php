@@ -96,6 +96,182 @@ function c21bs_sc_agent_profile() {
 	return $out . '</div></div></section>';
 }
 
+/**
+ * Role line: title · office link.
+ */
+function c21bs_agent_role_line( $id ) {
+	$title  = c21bs_meta( $id, 'title' );
+	$office = c21bs_agent_office( $id );
+	$role   = array();
+	if ( $title ) {
+		$role[] = esc_html( $title );
+	}
+	if ( $office ) {
+		$label  = esc_html( $office['city'] . ' office' );
+		$role[] = $office['url'] ? '<a href="' . esc_url( $office['url'] ) . '">' . $label . '</a>' : $label;
+	}
+	return implode( ' · ', $role );
+}
+
+/**
+ * [c21_agent_hero_copy]: name, role and intro over the agent's hero photo.
+ * The hero photo itself comes from the Hero Media fields (a personality shot), or the office photo.
+ */
+function c21bs_sc_agent_hero_copy() {
+	$id = c21bs_agent_id();
+	if ( ! $id ) {
+		return '';
+	}
+	$first = c21bs_first_name( $id );
+	$intro = c21bs_meta( $id, 'intro' );
+	$role  = c21bs_agent_role_line( $id );
+	$out   = $role ? '<p class="c21-eyebrow c21-hero__eyebrow">' . $role . '</p>' : '';
+	$out  .= '<h1 class="c21-display">' . esc_html( get_the_title( $id ) ) . '</h1>';
+	$out  .= $intro ? '<p class="c21-lead c21-hero__lead">' . esc_html( $intro ) . '</p>' : '';
+	$out  .= '<div class="wp-block-buttons"><a class="c21-btn" href="#contact">Ask ' . esc_html( $first ) . ' a question</a>'
+		. ( c21bs_agent_has_listings( $id ) ? '<a class="c21-btn c21-btn--ghost-light" href="#listings">See ' . esc_html( c21bs_possessive( $first ) ) . ' listings</a>' : '<a class="c21-btn c21-btn--ghost-light" href="#about">About ' . esc_html( $first ) . '</a>' )
+		. '</div>';
+	if ( ! (int) c21bs_meta( $id, 'hero_image' ) ) {
+		$out .= c21bs_editor_note( 'add a hero photo that shows ' . $first . '’s personality (Hero Media, at the top of the edit screen). Until then the office photo shows here.' );
+	}
+	return $out;
+}
+
+/**
+ * [c21_agent_card]: small headshot with phones, email, license and links, under the hero.
+ */
+function c21bs_sc_agent_card() {
+	$id = c21bs_agent_id();
+	if ( ! $id ) {
+		return '';
+	}
+	$name   = get_the_title( $id );
+	$title  = c21bs_meta( $id, 'title' );
+	$office = c21bs_agent_office( $id );
+	$mobile = c21bs_meta( $id, 'mobile' );
+	$phone  = c21bs_meta( $id, 'phone', $office ? $office['phone'] : '' );
+	$email  = c21bs_meta( $id, 'email' );
+	$img    = get_the_post_thumbnail( $id, 'medium_large', array( 'loading' => 'eager', 'alt' => $name . ', ' . ( $title ? $title . ', ' : '' ) . 'Century 21 Big Sky Real Estate' ) );
+
+	$cells = '';
+	foreach ( array( 'Mobile' => $mobile, 'Office' => $phone ) as $label => $num ) {
+		if ( $num ) {
+			$cells .= '<div class="c21-agent-card__cell"><span class="c21-eyebrow">' . $label . '</span><a class="c21-agent-card__phone" href="tel:' . esc_attr( c21bs_tel( $num ) ) . '">' . esc_html( c21bs_phone_display( $num ) ) . '</a></div>';
+		}
+	}
+	if ( $email ) {
+		$cells .= '<div class="c21-agent-card__cell"><span class="c21-eyebrow">Email</span><a href="mailto:' . esc_attr( antispambot( $email ) ) . '">' . esc_html( antispambot( $email ) ) . '</a></div>';
+	}
+	if ( $office && ! empty( $office['street'] ) ) {
+		$cells .= '<div class="c21-agent-card__cell"><span class="c21-eyebrow">Office</span><span>' . esc_html( $office['street'] . ', ' . $office['city'] . ', ' . ( $office['state'] ?: 'MT' ) ) . '</span></div>';
+	}
+
+	$meta = array();
+	$des  = array_filter( array_map( 'trim', explode( ',', c21bs_meta( $id, 'designations' ) ) ) );
+	if ( $des ) {
+		$meta[] = esc_html( implode( ' · ', $des ) );
+	}
+	$lic = c21bs_meta( $id, 'license' );
+	if ( $lic ) {
+		$meta[] = 'MT License #' . esc_html( $lic );
+	}
+	foreach ( array( 'website' => 'Website', 'facebook' => 'Facebook', 'instagram' => 'Instagram', 'linkedin' => 'LinkedIn', 'youtube' => 'YouTube' ) as $k => $label ) {
+		$v = c21bs_meta( $id, $k );
+		if ( $v ) {
+			$meta[] = '<a href="' . esc_url( $v ) . '" rel="noopener me" target="_blank">' . $label . '</a>';
+		}
+	}
+
+	$out  = '<section class="c21-agent-card" aria-label="' . esc_attr( 'Contact ' . $name ) . '"><div class="c21-wrap c21-agent-card__grid">';
+	$out .= '<div class="c21-photo c21-agent-card__photo">' . ( $img ? $img : '<span class="c21-photo__label">Headshot coming soon</span>' ) . '</div>';
+	$out .= '<div class="c21-agent-card__body"><div class="c21-agent-card__name"><span class="c21-h2">' . esc_html( $name ) . '</span>'
+		. ( $title ? '<span class="c21-eyebrow">' . esc_html( $title ) . ( $office ? ' · ' . esc_html( $office['city'] ) : '' ) . '</span>' : '' ) . '</div>';
+	$out .= $cells ? '<div class="c21-agent-card__contact">' . $cells . '</div>' : '';
+	$out .= $meta ? '<p class="c21-agent-card__meta">' . implode( ' · ', $meta ) . '</p>' : '';
+	$out .= '</div></div></section>';
+	return $out;
+}
+
+/**
+ * [c21_agent_approach]: "Working with {first}": how they work, from the agent's Approach field.
+ */
+function c21bs_sc_agent_approach() {
+	$id = c21bs_agent_id();
+	if ( ! $id ) {
+		return '';
+	}
+	$first = c21bs_first_name( $id );
+	$items = array();
+	foreach ( preg_split( '/\r?\n/', (string) c21bs_meta( $id, 'approach' ) ) as $line ) {
+		if ( false !== strpos( $line, ':' ) ) {
+			list( $t, $x ) = array_map( 'trim', explode( ':', $line, 2 ) );
+			if ( $t && $x ) {
+				$items[] = array( 'title' => $t, 'text' => $x );
+			}
+		}
+	}
+	if ( ! $items ) {
+		return c21bs_editor_note( 'add 3 or 4 points on how ' . $first . ' works with clients (How they work field) to show a "Working with ' . $first . '" section here.' );
+	}
+	return '<section class="c21-agent-approach c21-band c21-band--grey" aria-labelledby="approach-h"><div class="c21-wrap">'
+		. '<div class="c21-section-intro"><p class="c21-eyebrow c21-eyebrow--rule">Working with ' . esc_html( $first ) . '</p>'
+		. '<h2 id="approach-h" class="c21-h1">What you can expect</h2></div>'
+		. c21bs_numbered_cards( $items ) . '</div></section>';
+}
+
+/**
+ * Involvement entries: blank line between each; first line the organization, second line the role.
+ */
+function c21bs_parse_involvement( $raw ) {
+	$out = array();
+	foreach ( preg_split( "/\n\s*\n/", trim( str_replace( "\r", '', (string) $raw ) ) ) as $block ) {
+		$lines = array_values( array_filter( array_map( 'trim', explode( "\n", $block ) ) ) );
+		if ( ! $lines ) {
+			continue;
+		}
+		$out[] = array( 'org' => $lines[0], 'role' => $lines[1] ?? '', 'text' => implode( ' ', array_slice( $lines, 2 ) ) );
+	}
+	return $out;
+}
+
+/**
+ * [c21_agent_involvement]: "In the community": organizations, roles and photos.
+ */
+function c21bs_sc_agent_involvement() {
+	$id = c21bs_agent_id();
+	if ( ! $id ) {
+		return '';
+	}
+	$first  = c21bs_first_name( $id );
+	$items  = c21bs_parse_involvement( c21bs_meta( $id, 'involvement' ) );
+	$photos = array_filter( array_map( 'intval', (array) get_post_meta( $id, 'c21_involvement_photos', true ) ) );
+	if ( ! $items && ! $photos ) {
+		return c21bs_editor_note( 'add the groups, events and causes ' . $first . ' is involved in (Community involvement field, plus optional photos) to show an "In the community" section here.' );
+	}
+	$out  = '<section id="community" class="c21-agent-involvement c21-band" aria-labelledby="involvement-h"><div class="c21-wrap">';
+	$out .= '<div class="c21-section-intro"><p class="c21-eyebrow c21-eyebrow--rule">In the community</p>'
+		. '<h2 id="involvement-h" class="c21-h1">Where you’ll find ' . esc_html( $first ) . ' off the clock</h2></div>';
+	if ( $items ) {
+		$out .= '<ul class="c21-involvement">';
+		foreach ( $items as $i ) {
+			$out .= '<li class="c21-involvement__item"><span class="c21-h3">' . esc_html( $i['org'] ) . '</span>'
+				. ( $i['role'] ? '<span class="c21-eyebrow">' . esc_html( $i['role'] ) . '</span>' : '' )
+				. ( $i['text'] ? '<p>' . esc_html( $i['text'] ) . '</p>' : '' ) . '</li>';
+		}
+		$out .= '</ul>';
+	}
+	if ( $photos ) {
+		$out .= '<div class="c21-involvement__photos">';
+		foreach ( array_slice( $photos, 0, 6 ) as $pid ) {
+			$cap  = wp_get_attachment_caption( $pid );
+			$out .= '<figure class="c21-involvement__photo">' . wp_get_attachment_image( $pid, 'medium_large', false, array( 'loading' => 'lazy' ) )
+				. ( $cap ? '<figcaption>' . esc_html( $cap ) . '</figcaption>' : '' ) . '</figure>';
+		}
+		$out .= '</div>';
+	}
+	return $out . '</div></section>';
+}
+
 function c21bs_sc_agent_facts() {
 	$id = c21bs_agent_id();
 	if ( ! $id ) {
@@ -106,7 +282,10 @@ function c21bs_sc_agent_facts() {
 	if ( $years ) {
 		$items[] = array( $years, c21bs_meta( $id, 'years_label', 'Years in real estate' ), true );
 	}
-	foreach ( array( 'specialties' => 'Specialties', 'areas' => 'Areas served' ) as $k => $label ) {
+	foreach ( array( 'specialties' => 'Specialties', 'areas' => 'Areas served', 'languages' => 'Languages' ) as $k => $label ) {
+		if ( 'languages' === $k && 'english' === strtolower( trim( (string) c21bs_meta( $id, $k ) ) ) ) {
+			continue;
+		}
 		$list = array_filter( array_map( 'trim', explode( ',', c21bs_meta( $id, $k ) ) ) );
 		if ( $list ) {
 			$items[] = array( implode( ' · ', $list ), $label, false );
@@ -299,7 +478,7 @@ function c21bs_sc_agent_more() {
 }
 
 add_action( 'init', function () {
-	foreach ( array( 'profile', 'facts', 'about_head', 'local', 'questions', 'listings', 'reviews', 'contact_head', 'more' ) as $s ) {
+	foreach ( array( 'profile', 'hero_copy', 'card', 'approach', 'involvement', 'facts', 'about_head', 'local', 'questions', 'listings', 'reviews', 'contact_head', 'more' ) as $s ) {
 		add_shortcode( 'c21_agent_' . $s, 'c21bs_sc_agent_' . $s );
 	}
 } );

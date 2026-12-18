@@ -329,6 +329,13 @@
 			"postTypes": [
 				"page"
 			]
+		},
+		{
+			"name": "page-guide",
+			"title": "Relocation guide chapter",
+			"postTypes": [
+				"page"
+			]
 		}
 	]
 }

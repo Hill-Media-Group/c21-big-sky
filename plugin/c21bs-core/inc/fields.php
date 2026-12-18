@@ -22,6 +22,10 @@ function c21bs_agent_fields() {
 		'languages'   => array( 'Languages (comma separated)', 'text', 'English' ),
 		'areas'       => array( 'Areas served (comma separated)', 'text', 'Polson, Ronan, Big Arm' ),
 		'interests'   => array( 'Interests and local activities (comma separated, optional)', 'text', 'Fly fishing, Hunting, Boating on Flathead Lake' ),
+		'designations' => array( 'Designations and certifications (comma separated, optional)', 'text', 'e.g. ABR, GRI, CRS' ),
+		'approach'    => array( 'How they work with clients (optional, 3 or 4 points, one per line, "Title: one or two sentences")', 'textarea', "Straight answers: I will tell you what I would want to know about a property, including the parts that are not in the listing." ),
+		'involvement' => array( 'Community involvement (optional; blank line between each. First line: organization or event. Second line: their role and years. Then a sentence or two.)', 'textarea', "Polson Youth Hockey\nVolunteer coach since 2015\nCoaches the under-12 team every winter." ),
+		'involvement_photos' => array( 'Community involvement photos (optional, up to 6)', 'gallery', '' ),
 		'community'   => array( 'Community ties (optional: years in the area, local groups, what they love about living here)', 'textarea', 'Raised in Polson, coaches youth hockey, has fished the Flathead for 30 years.' ),
 		'agent_faqs'       => array( 'Questions they hear most from people moving here (blank line between each. Format: Q: question / A: answer)', 'textarea', "Q: Is lakefront worth the premium?\nA: ..." ),
 		'listings_url'     => array( 'Link to all of their listings (MLS/IDX search)', 'url', '' ),
@@ -50,6 +54,7 @@ function c21bs_community_fields() {
 		'lng'          => array( 'Longitude', 'text', '' ),
 		'mls_url'      => array( 'MLS search link for this town', 'url', '' ),
 		'highlights'   => array( 'At-a-glance facts (one per line, "Label: value")', 'textarea', "Schools: Polson School District\nNearest airport: Glacier Park International (FCA)" ),
+		'resources'    => array( 'Key local resources (one per line, "Label | https://official-site"). Official sites only: city, schools, hospital, chamber, county, parks.', 'textarea', 'City of Polson | https://www.cityofpolson.com/' ),
 		'season_spring' => array( 'A year here: spring', 'textarea', '' ),
 		'season_summer' => array( 'A year here: summer', 'textarea', '' ),
 		'season_fall'   => array( 'A year here: fall', 'textarea', '' ),
@@ -98,6 +103,12 @@ function c21bs_acf_fields( $defs ) {
 			$field['return_format'] = 'id';
 			unset( $field['placeholder'] );
 		}
+		if ( 'gallery' === $f[1] ) {
+			$field['return_format'] = 'id';
+			$field['max']           = 6;
+			$field['preview_size']  = 'medium';
+			unset( $field['placeholder'] );
+		}
 		if ( 'textarea' === $f[1] ) {
 			$field['rows']      = 6;
 			$field['new_lines'] = '';
@@ -134,9 +145,9 @@ add_action( 'acf/include_fields', function () {
 		'key'        => 'group_c21_page',
 		'title'      => 'Page FAQs',
 		'fields'     => c21bs_acf_fields( array(
-			'page_faqs' => array( 'FAQs (blank line between each. Format: Q: question / A: answer). Used on the homepage.', 'textarea', "Q: How far is the nearest airport?\nA: ..." ),
+			'page_faqs' => array( 'FAQs (blank line between each. Format: Q: question / A: answer). Shown in the page’s questions section and marked up for Google.', 'textarea', "Q: How far is the nearest airport?\nA: ..." ),
 		) ),
-		'location'   => array( array( array( 'param' => 'page_type', 'operator' => '==', 'value' => 'front_page' ) ) ),
+		'location'   => array( array( array( 'param' => 'post_type', 'operator' => '==', 'value' => 'page' ) ) ),
 		'position'   => 'normal',
 		'menu_order' => 5,
 	) );

@@ -2,6 +2,8 @@
 /**
  * wp c21 seed      Build pages, communities, forms, CRM list/tags and settings. Safe to re-run.
  * wp c21 status    Show what is configured.
+ * wp c21 content [--force]   Load the guide, page and community content from content/.
+ * wp c21 photos [--force|--remove]   Placeholder photos in empty photo slots.
  * wp c21 community <slug> [--force-content]   Rebuild one community page from the seed outline.
  * wp c21 import-agents [--dry-run] [--force-content]   Import agents from the current century21bigsky.com site.
  */
@@ -473,6 +475,105 @@ class C21BS_CLI {
 		}
 		flush_rewrite_rules( false );
 		WP_CLI::success( 'Offices are set and agents are linked.' );
+	}
+
+	/**
+	 * Load the written content: the Move to Montana guide (hub and six chapters), Plan Your Move,
+	 * Search Homes, Sell, and community guides from plugin/c21bs-core/content/. Pages that do not
+	 * exist are created. Existing content is only replaced with --force.
+	 *
+	 * ## OPTIONS
+	 *
+	 * [--force]
+	 * : Replace the content, excerpt and FAQs of pages and communities that already exist.
+	 *
+	 * @subcommand content
+	 */
+	public function content( $args, $assoc ) {
+		$force = ! empty( $assoc['force'] );
+		$admin = get_users( array( 'role' => 'administrator', 'number' => 1 ) );
+		if ( $admin ) {
+			wp_set_current_user( $admin[0]->ID );
+		}
+		$dir  = C21BS_DIR . 'content/';
+		$read = function ( $path ) {
+			return file_exists( $path ) ? (string) file_get_contents( $path ) : ''; // phpcs:ignore
+		};
+
+		// Guide hub, then its chapters as child pages using the chapter template.
+		$hub_meta = json_decode( $read( $dir . 'guide/hub.json' ), true ) ?: array();
+		$hub      = $this->content_page( 'move-to-montana', 'Move to Montana', $read( $dir . 'guide/hub.html' ), $hub_meta, $force, 0, 4 );
+		$order    = 0;
+		foreach ( c21bs_guide_chapters() as $slug => $c ) {
+			$meta = json_decode( $read( $dir . 'guide/' . $slug . '.json' ), true ) ?: array();
+			$this->content_page( $slug, $meta['title'] ?? $c[0], $read( $dir . 'guide/' . $slug . '.html' ), $meta, $force, $hub, ++$order, 'page-guide' );
+		}
+
+		$pages = array(
+			'plan-your-move' => array( 'Plan your move to northwest Montana', '', array( 'excerpt' => 'Tell us where you’re coming from. We’ll take it from there.', 'desc' => 'Planning a move to Polson, Plains or northwest Montana? Start with the relocation guide, explore communities, or talk with a local Century 21 Big Sky agent.' ), 5 ),
+			'search-homes'   => array( 'Search homes for sale', $this->sc( '[c21_idx_search mode="full"]' ), array( 'excerpt' => 'Lakefront, acreage, ranches and in-town homes across Lake and Sanders counties, straight from the MLS.' ), 1 ),
+			'sell'           => array( 'Sell your home', implode( "\n\n", array(
+				$this->p( 'Selling a home in northwest Montana is not the same as selling one in a subdivision back east. Buyers ask about wells, septic, water rights, easements, shoreline permits and winter access, and many of them are shopping from another state. The listing has to answer those questions before they are asked.' ),
+				$this->p( 'Our agents live in Polson, Plains and the towns around them. We price from what has actually sold nearby, prepare the paperwork rural buyers expect, and market the property to the local buyers and the out-of-state buyers who are moving here.' ),
+			) ), array( 'excerpt' => 'Pricing, marketing and closing for homes, land and waterfront, from agents who live here and sell it every day.', 'faqs' => "Q: How do you price a rural or waterfront property?\nA: From recent sales of comparable property nearby, adjusted for what makes rural land different: acreage, frontage, outbuildings, the well and septic, access and views. We walk the property before we give you a number.\n\nQ: What paperwork should I have ready?\nA: The well log, septic permit and pumping records, water right numbers, any survey or certificate of survey, covenants, and a year of utility or propane bills. Buyers on rural property ask for all of it.\n\nQ: Do you market to buyers outside Montana?\nA: Yes. Many buyers here are relocating from other states, so listings go to the MLS and the CENTURY 21 network with the details an out-of-state buyer needs to take the next step.\n\nQ: What happens to my water right when I sell?\nA: It goes with the land. A water right ownership update is filed with the Montana DNRC within 60 days of the deed being recorded. Your title company will confirm who files it." ), 3 ),
+		);
+		foreach ( $pages as $slug => $pg ) {
+			list( $title, $content, $meta, $menu ) = $pg;
+			$this->content_page( $slug, $title, $content, $meta, $force, 0, $menu );
+		}
+
+		// Community guides.
+		foreach ( glob( $dir . 'communities/*.html' ) as $file ) {
+			$slug = basename( $file, '.html' );
+			$post = get_page_by_path( $slug, OBJECT, 'c21_community' );
+			if ( ! $post ) {
+				WP_CLI::warning( "Community {$slug} not found." );
+				continue;
+			}
+			$meta = json_decode( $read( $dir . 'communities/' . $slug . '.json' ), true ) ?: array();
+			if ( $force ) {
+				wp_update_post( array( 'ID' => $post->ID, 'post_content' => $read( $file ), 'post_excerpt' => $meta['excerpt'] ?? $post->post_excerpt ) );
+			}
+			foreach ( $meta as $k => $v ) {
+				if ( 'excerpt' === $k ) {
+					continue;
+				}
+				if ( $force || '' === (string) c21bs_meta( $post->ID, $k ) ) {
+					c21bs_update_meta( $post->ID, $k, $v );
+				}
+			}
+			WP_CLI::log( "Community: {$post->post_title}" . ( $force ? ' (content replaced)' : ' (empty fields filled)' ) );
+		}
+		flush_rewrite_rules( false );
+		WP_CLI::success( 'Content loaded. Run `wp c21 photos` to put the Polson photo pair back if the Polson content was replaced.' );
+	}
+
+	private function content_page( $slug, $title, $content, $meta, $force, $parent = 0, $order = 0, $template = '' ) {
+		$existing = get_posts( array( 'post_type' => 'page', 'name' => $slug, 'post_parent' => $parent, 'post_status' => 'any', 'numberposts' => 1 ) );
+		$data     = array( 'post_type' => 'page', 'post_name' => $slug, 'post_title' => $title, 'post_status' => 'publish', 'post_parent' => $parent, 'menu_order' => $order );
+		if ( $existing ) {
+			$id = $existing[0]->ID;
+			if ( $force ) {
+				wp_update_post( $data + array( 'ID' => $id, 'post_content' => $content, 'post_excerpt' => $meta['excerpt'] ?? '' ) );
+			}
+		} else {
+			$id = wp_insert_post( $data + array( 'post_content' => $content, 'post_excerpt' => $meta['excerpt'] ?? '' ), true );
+			if ( is_wp_error( $id ) ) {
+				WP_CLI::warning( "{$slug}: " . $id->get_error_message() );
+				return 0;
+			}
+		}
+		if ( $template ) {
+			update_post_meta( $id, '_wp_page_template', $template );
+		}
+		if ( ! empty( $meta['faqs'] ) && ( $force || '' === (string) c21bs_meta( $id, 'page_faqs' ) ) ) {
+			c21bs_update_meta( $id, 'page_faqs', $meta['faqs'] );
+		}
+		if ( ! empty( $meta['desc'] ) && ( $force || '' === (string) c21bs_meta( $id, 'meta_description' ) ) ) {
+			c21bs_update_meta( $id, 'meta_description', $meta['desc'] );
+		}
+		WP_CLI::log( ( $existing ? ( $force ? 'Updated' : 'Kept' ) : 'Created' ) . " page: {$title} " . get_permalink( $id ) );
+		return (int) $id;
 	}
 
 	/**

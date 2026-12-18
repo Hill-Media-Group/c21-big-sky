@@ -411,8 +411,31 @@ function c21bs_sc_community_nearby( $atts ) {
 	return $out . '</div></div></section>';
 }
 
+/**
+ * [c21_community_resources]: a strip of links to the town's official sites.
+ */
+function c21bs_sc_community_resources() {
+	$id = c21bs_community_id();
+	if ( ! $id ) {
+		return '';
+	}
+	$links = array();
+	foreach ( preg_split( '/\r?\n/', (string) c21bs_meta( $id, 'resources' ) ) as $line ) {
+		$parts = array_map( 'trim', explode( '|', $line, 2 ) );
+		if ( 2 === count( $parts ) && $parts[0] && wp_http_validate_url( $parts[1] ) ) {
+			$links[] = '<li><a href="' . esc_url( $parts[1] ) . '" target="_blank" rel="noopener">' . esc_html( $parts[0] ) . '</a></li>';
+		}
+	}
+	if ( ! $links ) {
+		return '';
+	}
+	$town = c21bs_community_town( $id );
+	return '<section class="c21-community-resources" aria-label="' . esc_attr( $town . ' resources' ) . '"><div class="c21-wrap c21-community-resources__inner">'
+		. '<p class="c21-eyebrow">Official ' . esc_html( $town ) . ' resources</p><ul>' . implode( '', $links ) . '</ul></div></section>';
+}
+
 add_action( 'init', function () {
-	foreach ( array( 'eyebrow', 'title', 'lead', 'glance', 'toc', 'seasons', 'market', 'listings', 'talk', 'faq', 'nearby' ) as $s ) {
+	foreach ( array( 'eyebrow', 'title', 'lead', 'glance', 'resources', 'toc', 'seasons', 'market', 'listings', 'talk', 'faq', 'nearby' ) as $s ) {
 		add_shortcode( 'c21_community_' . $s, 'c21bs_sc_community_' . $s );
 	}
 } );

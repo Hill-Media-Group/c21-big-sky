@@ -1,21 +1,68 @@
-<!-- wp:template-part {"slug":"header","tagName":"header","area":"header"} /-->
+<!-- wp:template-part {"slug":"utility-bar","tagName":"div"} /-->
 
-<!-- wp:group {"tagName":"main","style":{"spacing":{"padding":{"top":"var:preset|spacing|50","bottom":"var:preset|spacing|60"}}},"layout":{"type":"constrained","contentSize":"1240px"}} -->
-<main class="wp-block-group" style="padding-top:var(--wp--preset--spacing--50);padding-bottom:var(--wp--preset--spacing--60)"><!-- wp:shortcode -->[c21_breadcrumbs]<!-- /wp:shortcode -->
-<!-- wp:heading {"level":1} -->
-<h1 class="wp-block-heading">Meet our agents</h1>
-<!-- /wp:heading -->
-<!-- wp:paragraph {"fontSize":"large"} -->
-<p class="has-large-font-size">Local agents in Polson and Plains who know Northwest Montana. Choose an agent to see their profile and send them a message directly.</p>
+<!-- wp:group {"tagName":"section","className":"c21-hero c21-hero--page c21-on-dark","align":"full","layout":{"type":"default"}} -->
+<section class="wp-block-group alignfull c21-hero c21-hero--page c21-on-dark">
+<!-- wp:template-part {"slug":"header-overlay","tagName":"div","area":"header"} /-->
+<!-- wp:group {"className":"c21-hero__inner","layout":{"type":"default"}} -->
+<div class="wp-block-group c21-hero__inner"><!-- wp:group {"className":"c21-hero__copy","layout":{"type":"default"}} -->
+<div class="wp-block-group c21-hero__copy"><!-- wp:paragraph {"className":"c21-eyebrow c21-hero__eyebrow"} -->
+<p class="c21-eyebrow c21-hero__eyebrow">Century 21 Big Sky Real Estate</p>
 <!-- /wp:paragraph -->
-<!-- wp:heading -->
-<h2 class="wp-block-heading">Polson office</h2>
+<!-- wp:heading {"level":1,"className":"c21-display"} -->
+<h1 class="wp-block-heading c21-display">Meet our agents</h1>
 <!-- /wp:heading -->
-<!-- wp:shortcode -->[c21_agents office="polson"]<!-- /wp:shortcode -->
-<!-- wp:heading -->
-<h2 class="wp-block-heading">Plains office</h2>
-<!-- /wp:heading -->
-<!-- wp:shortcode -->[c21_agents office="plains"]<!-- /wp:shortcode --></main>
+<!-- wp:paragraph {"className":"c21-lead c21-hero__lead"} -->
+<p class="c21-lead c21-hero__lead">Local agents in Polson and Plains who live where you are looking, and sell it every day.</p>
+<!-- /wp:paragraph -->
+<!-- wp:buttons -->
+<div class="wp-block-buttons"><!-- wp:button -->
+<div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="#polson-office">Find the right agent</a></div>
+<!-- /wp:button -->
+<!-- wp:button {"className":"is-style-c21-ghost-light"} -->
+<div class="wp-block-button is-style-c21-ghost-light"><a class="wp-block-button__link wp-element-button" href="/plan-your-move/">Plan your move</a></div>
+<!-- /wp:button -->
+</div>
+<!-- /wp:buttons --></div>
+<!-- /wp:group -->
+<!-- wp:paragraph {"className":"c21-caption c21-hero__caption"} -->
+<p class="c21-caption c21-hero__caption">[c21_hero_caption]</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group --></section>
+<!-- /wp:group -->
+
+
+<!-- wp:group {"tagName":"main","className":"c21-page c21-agents-page","layout":{"type":"default"}} -->
+<main class="wp-block-group c21-page c21-agents-page"><!-- wp:group {"className":"c21-wrap c21-page-crumbs","layout":{"type":"default"}} -->
+<div class="wp-block-group c21-wrap c21-page-crumbs"><!-- wp:shortcode -->[c21_breadcrumbs]<!-- /wp:shortcode --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"tagName":"section","className":"c21-band c21-agents-page__intro","layout":{"type":"default"}} -->
+<section class="wp-block-group c21-band c21-agents-page__intro"><!-- wp:group {"className":"c21-wrap","layout":{"type":"default"}} -->
+<div class="wp-block-group c21-wrap"><!-- wp:group {"className":"c21-split-text","layout":{"type":"default"}} -->
+<div class="wp-block-group c21-split-text"><!-- wp:group {"className":"c21-section-head","layout":{"type":"default"}} -->
+<div class="wp-block-group c21-section-head"><!-- wp:group {"className":"c21-section-intro","layout":{"type":"default"}} -->
+<div class="wp-block-group c21-section-intro"><!-- wp:paragraph {"className":"c21-eyebrow c21-eyebrow--rule"} -->
+<p class="c21-eyebrow c21-eyebrow--rule">Two offices, one team</p>
+<!-- /wp:paragraph -->
+<!-- wp:heading {"className":"c21-h1"} -->
+<h2 class="wp-block-heading c21-h1">People who know the land, the lake and the paperwork</h2>
+<!-- /wp:heading --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group -->
+<!-- wp:paragraph {"className":"c21-body c21-muted"} -->
+<p class="c21-body c21-muted">Every agent here lives in the communities they sell. Choose someone near the area you are looking at, or tell us what you are after and we will match you with the right person.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group --></section>
+<!-- /wp:group -->
+
+<!-- wp:shortcode -->[c21_stats]<!-- /wp:shortcode -->
+
+<!-- wp:group {"tagName":"section","className":"c21-band c21-agents-page__offices","layout":{"type":"default"}} -->
+<section class="wp-block-group c21-band c21-agents-page__offices"><!-- wp:group {"className":"c21-wrap","layout":{"type":"default"}} -->
+<div class="wp-block-group c21-wrap"><!-- wp:shortcode -->[c21_agents_offices]<!-- /wp:shortcode --></div>
+<!-- /wp:group --></section>
+<!-- /wp:group --></main>
 <!-- /wp:group -->
 
 <!-- wp:pattern {"slug":"c21-big-sky/lead-cta"} /-->
