@@ -364,6 +364,7 @@
 .c21-community-talk__agents .c21-h3 { font-size: 19px; }
 .c21-community-talk__agents > .c21-agent:nth-child(n+4) { display: none; }
 .c21-community-talk__side { display: flex; flex-direction: column; gap: 32px; }
+@media (max-width: 600px) { .c21-community-talk__agents { grid-template-columns: repeat(3, 1fr); gap: 20px 12px; } .c21-community-talk__agents .c21-h3 { font-size: 15px; line-height: 1.25; } .c21-community-talk__agents .c21-agent__role { font-size: 11px; letter-spacing: .08em; } }
 .c21-community-talk__all { margin: 0; }
 
 .c21-community-faq { padding-top: 0; }
