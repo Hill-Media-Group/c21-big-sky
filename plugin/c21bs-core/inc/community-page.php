@@ -315,22 +315,22 @@ function c21bs_sc_community_listings() {
 }
 
 /**
- * Agents for this town: those who list it in "Areas served", else the serving office's agents.
+ * Everyone who serves a town: agents who list it in their areas plus every agent in the
+ * town's office. Falls back to all agents.
  *
  * @return WP_Post[]
  */
-function c21bs_community_agent_posts( $id, $office, $limit = 3 ) {
-	$args  = array(
-		'post_type'      => 'c21_agent',
-		'posts_per_page' => $limit,
-		'orderby'        => array( 'menu_order' => 'ASC', 'title' => 'ASC' ),
-		'no_found_rows'  => true,
-	);
-	$posts = get_posts( $args + array( 'meta_query' => array( array( 'key' => 'c21_areas', 'value' => c21bs_community_town( $id ), 'compare' => 'LIKE' ) ) ) );
-	if ( ! $posts && $office ) {
-		$posts = get_posts( $args + array( 'meta_query' => array( array( 'key' => 'c21_office', 'value' => c21bs_office_match_values( $office ), 'compare' => 'IN' ) ) ) );
+function c21bs_community_agent_pool( $id, $office ) {
+	$args  = array( 'post_type' => 'c21_agent', 'posts_per_page' => -1, 'no_found_rows' => true );
+	$pool  = get_posts( $args + array( 'meta_query' => array( array( 'key' => 'c21_areas', 'value' => c21bs_community_town( $id ), 'compare' => 'LIKE' ) ) ) );
+	if ( $office ) {
+		$pool = array_merge( $pool, get_posts( $args + array( 'meta_query' => array( array( 'key' => 'c21_office', 'value' => c21bs_office_match_values( $office ), 'compare' => 'IN' ) ) ) ) );
 	}
-	return $posts ? $posts : get_posts( $args );
+	$out = array();
+	foreach ( $pool ? $pool : get_posts( $args ) as $p ) {
+		$out[ $p->ID ] = $p;
+	}
+	return array_values( $out );
 }
 
 function c21bs_sc_community_talk() {
@@ -356,7 +356,7 @@ function c21bs_sc_community_talk() {
 	$out .= '<div class="c21-community-talk__side"><div class="c21-community-talk__agents">';
 	// Every agent serving the town is rendered and shuffled; CSS shows three. A small script
 	// reshuffles on each visit so the pick stays fair when the page is cached.
-	$agents = c21bs_community_agent_posts( $id, $office, -1 );
+	$agents = c21bs_community_agent_pool( $id, $office );
 	shuffle( $agents );
 	foreach ( $agents as $p ) {
 		$role = c21bs_meta( $p->ID, 'title' );
