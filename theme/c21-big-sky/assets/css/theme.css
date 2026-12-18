@@ -106,6 +106,8 @@
 .c21-hero { position: relative; min-height: 860px; overflow: hidden; color: var(--white); background-color: var(--grey); background-size: cover; background-position: center; padding: 0 !important; }
 .c21-hero::before { content: ""; position: absolute; inset: 0; z-index: 1; background: var(--scrim); pointer-events: none; }
 .c21-hero > * { position: relative; z-index: 2; }
+/* The overlay header's template-part wrapper must sit above hero copy, which can overlap it on agent and guide heroes. */
+.c21-hero > .wp-block-template-part { z-index: 6; }
 .c21-hero .c21-header--over { position: absolute; top: 0; left: 0; right: 0; z-index: 5; border-bottom: 1px solid rgba(255, 255, 255, .22); }
 .c21-header--over .c21-header__inner { padding: 24px var(--pad-x); min-height: 0; max-width: none !important; }
 .c21-header--over .wp-block-navigation-item__content:hover { border-bottom-color: var(--gold); }
