@@ -327,7 +327,7 @@
 .c21-community-guide__article h3:not(.c21-eyebrow) { font-family: var(--font-display); font-weight: 500; font-size: 21px; line-height: 28px; margin: 32px 0 12px; }
 .c21-community-guide__article p { font-size: 17px; line-height: 28px; }
 .c21-guide-body figure { margin: 0; }
-.c21-guide-body .wp-block-gallery { gap: 24px; margin-block: 32px 52px; }
+.c21-guide-body .wp-block-gallery { gap: 24px; --wp--style--unstable-gallery-gap: 24px; margin-block: 32px 52px; }
 .c21-guide-body figure img { display: block; width: 100%; height: auto; }
 .c21-guide-body .wp-block-gallery img { aspect-ratio: 4 / 5; object-fit: cover; }
 .c21-guide-body figcaption, .c21-guide-body .wp-block-gallery.has-nested-images figure.wp-block-image figcaption { position: static; background: none; padding: 10px 0 0; margin: 0; max-height: none; overflow: visible; text-align: left; text-shadow: none; font-family: var(--font-condensed); font-size: 14px; line-height: 20px; letter-spacing: .04em; color: var(--ink-muted); }
