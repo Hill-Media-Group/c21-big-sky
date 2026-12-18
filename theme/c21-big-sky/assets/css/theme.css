@@ -389,3 +389,7 @@
 	.c21-market__stat { border-left: 0; border-top: 1px solid rgba(255, 255, 255, .14); }
 	.c21-market__stat:first-child { border-top: 0; }
 }
+
+/* Photo slots filled from the media library */
+.c21-photo--has-img.c21-photo--tall, .c21-photo--has-img.c21-photo--fill { position: relative; }
+.c21-photo--has-img.c21-photo--tall img, .c21-photo--has-img.c21-photo--fill img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }

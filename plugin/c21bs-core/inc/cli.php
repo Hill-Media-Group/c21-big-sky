@@ -475,6 +475,166 @@ class C21BS_CLI {
 		WP_CLI::success( 'Offices are set and agents are linked.' );
 	}
 
+	/**
+	 * Import placeholder photos (Unsplash) into the media library with SEO file names, alt text,
+	 * captions and photographer credit, then fill empty photo slots: the homepage hero, community
+	 * and office featured images, and a photo pair in the Polson guide. Real photos are never replaced.
+	 *
+	 * ## OPTIONS
+	 *
+	 * [--force]
+	 * : Download the files again even if they are already in the media library.
+	 *
+	 * [--remove]
+	 * : Delete every placeholder photo and clear the slots it filled.
+	 *
+	 * @subcommand photos
+	 */
+	public function photos( $args, $assoc ) {
+		require_once ABSPATH . 'wp-admin/includes/media.php';
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+		require_once ABSPATH . 'wp-admin/includes/image.php';
+
+		if ( ! empty( $assoc['remove'] ) ) {
+			$this->remove_photos();
+			return;
+		}
+
+		$force = ! empty( $assoc['force'] );
+		$ids   = get_option( C21BS_PHOTOS_OPTION, array() );
+		$ids   = is_array( $ids ) ? $ids : array();
+
+		foreach ( c21bs_placeholder_manifest() as $key => $m ) {
+			list( $src, $alt, $caption, $by, $page, $file ) = $m;
+			if ( ! $force && c21bs_photo_id( $key ) ) {
+				WP_CLI::log( "Kept {$key} (#{$ids[ $key ]})" );
+				continue;
+			}
+			$tmp = download_url( $src . '?w=2400&q=80&fm=jpg&fit=max', 120 );
+			if ( is_wp_error( $tmp ) ) {
+				WP_CLI::warning( "{$key}: " . $tmp->get_error_message() );
+				continue;
+			}
+			$id = media_handle_sideload(
+				array( 'name' => $file . '.jpg', 'tmp_name' => $tmp ),
+				0,
+				null,
+				array(
+					'post_title'   => ucfirst( str_replace( '-', ' ', $file ) ),
+					'post_excerpt' => $caption,
+					'post_content' => "Placeholder photo by {$by} on Unsplash ({$page}). Replace with the client's own photo before launch.",
+				)
+			);
+			if ( is_wp_error( $id ) ) {
+				@unlink( $tmp ); // phpcs:ignore
+				WP_CLI::warning( "{$key}: " . $id->get_error_message() );
+				continue;
+			}
+			update_post_meta( $id, '_wp_attachment_image_alt', $alt );
+			update_post_meta( $id, '_c21_placeholder', 1 );
+			update_post_meta( $id, '_c21_credit', $by . ' / Unsplash, ' . $page );
+			if ( ! empty( $ids[ $key ] ) && $ids[ $key ] !== $id && c21bs_is_placeholder( $ids[ $key ] ) ) {
+				wp_delete_attachment( $ids[ $key ], true );
+			}
+			$ids[ $key ] = $id;
+			update_option( C21BS_PHOTOS_OPTION, $ids, false );
+			WP_CLI::log( "Imported {$key} as {$file}.jpg (#{$id})" );
+		}
+
+		// Featured images for communities and offices, only where the slot is empty or a placeholder.
+		foreach ( c21bs_placeholder_targets() as $type => $map ) {
+			foreach ( $map as $slug => $key ) {
+				$p     = get_page_by_path( $slug, OBJECT, $type );
+				$photo = c21bs_photo_id( $key );
+				if ( ! $p || ! $photo ) {
+					continue;
+				}
+				$cur = (int) get_post_thumbnail_id( $p );
+				if ( ! $cur || ( c21bs_is_placeholder( $cur ) && $cur !== $photo ) ) {
+					set_post_thumbnail( $p, $photo );
+					WP_CLI::log( "Featured image set: {$p->post_title}" );
+				} elseif ( $cur !== $photo ) {
+					WP_CLI::log( "Kept the real photo on {$p->post_title}" );
+				}
+			}
+		}
+
+		// Homepage hero photo and caption.
+		$front = (int) get_option( 'page_on_front' );
+		$hero  = c21bs_photo_id( 'hero' );
+		if ( $front && $hero ) {
+			$cur = (int) c21bs_meta( $front, 'hero_image' );
+			if ( ! $cur || ( c21bs_is_placeholder( $cur ) && $cur !== $hero ) ) {
+				c21bs_update_meta( $front, 'hero_image', $hero );
+				WP_CLI::log( 'Homepage hero photo set.' );
+			}
+			if ( '' === (string) c21bs_meta( $front, 'hero_caption' ) ) {
+				c21bs_update_meta( $front, 'hero_caption', c21bs_placeholder_manifest()['hero'][2] );
+				update_post_meta( $front, '_c21_placeholder_caption', 1 );
+			}
+		}
+
+		$this->polson_gallery();
+		WP_CLI::success( 'Placeholder photos are in place. Run `wp c21 photos --remove` to take them out.' );
+	}
+
+	/**
+	 * Photo pair (with captions) under "Life on Flathead Lake" in the Polson guide.
+	 */
+	private function polson_gallery() {
+		$p = get_page_by_path( 'polson-mt', OBJECT, 'c21_community' );
+		$a = c21bs_photo_id( 'lake-dock' );
+		$b = c21bs_photo_id( 'lake-steps' );
+		if ( ! $p || ! $a || ! $b || false !== strpos( $p->post_content, 'c21-placeholder-gallery' ) ) {
+			return;
+		}
+		$h = strpos( $p->post_content, 'Life on Flathead Lake' );
+		$e = false === $h ? false : strpos( $p->post_content, '<!-- /wp:paragraph -->', $h );
+		if ( false === $e ) {
+			WP_CLI::log( 'Polson guide: no "Life on Flathead Lake" section found, photo pair skipped.' );
+			return;
+		}
+		$img = function ( $id ) {
+			$alt = esc_attr( get_post_meta( $id, '_wp_attachment_image_alt', true ) );
+			$cap = esc_html( wp_get_attachment_caption( $id ) );
+			$url = esc_url( wp_get_attachment_image_url( $id, 'large' ) );
+			return '<!-- wp:image {"id":' . $id . ',"sizeSlug":"large","linkDestination":"none"} -->' . "\n"
+				. '<figure class="wp-block-image size-large"><img src="' . $url . '" alt="' . $alt . '" class="wp-image-' . $id . '"/><figcaption class="wp-element-caption">' . $cap . '</figcaption></figure>' . "\n"
+				. '<!-- /wp:image -->';
+		};
+		$gallery = "\n\n" . '<!-- wp:gallery {"linkTo":"none","className":"c21-placeholder-gallery"} -->' . "\n"
+			. '<figure class="wp-block-gallery has-nested-images columns-default is-cropped c21-placeholder-gallery">' . $img( $a ) . "\n" . $img( $b ) . '</figure>' . "\n"
+			. '<!-- /wp:gallery -->';
+		$pos     = $e + strlen( '<!-- /wp:paragraph -->' );
+		$content = substr( $p->post_content, 0, $pos ) . $gallery . substr( $p->post_content, $pos );
+		wp_update_post( array( 'ID' => $p->ID, 'post_content' => $content ) );
+		WP_CLI::log( 'Polson guide: photo pair added under "Life on Flathead Lake".' );
+	}
+
+	private function remove_photos() {
+		$front = (int) get_option( 'page_on_front' );
+		if ( $front ) {
+			if ( c21bs_is_placeholder( (int) c21bs_meta( $front, 'hero_image' ) ) ) {
+				c21bs_update_meta( $front, 'hero_image', '' );
+			}
+			if ( get_post_meta( $front, '_c21_placeholder_caption', true ) ) {
+				c21bs_update_meta( $front, 'hero_caption', '' );
+				delete_post_meta( $front, '_c21_placeholder_caption' );
+			}
+		}
+		$p = get_page_by_path( 'polson-mt', OBJECT, 'c21_community' );
+		if ( $p && false !== strpos( $p->post_content, 'c21-placeholder-gallery' ) ) {
+			$content = preg_replace( '/\s*<!-- wp:gallery \{[^}]*c21-placeholder-gallery[^}]*\} -->.*?<!-- \/wp:gallery -->/s', '', $p->post_content );
+			wp_update_post( array( 'ID' => $p->ID, 'post_content' => $content ) );
+		}
+		$atts = get_posts( array( 'post_type' => 'attachment', 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids', 'meta_key' => '_c21_placeholder', 'meta_value' => 1 ) );
+		foreach ( $atts as $id ) {
+			wp_delete_attachment( $id, true ); // Also clears any featured image that used it.
+		}
+		delete_option( C21BS_PHOTOS_OPTION );
+		WP_CLI::success( count( $atts ) . ' placeholder photos removed.' );
+	}
+
 	public function status() {
 		$s = c21bs_settings();
 		WP_CLI::log( 'Lead form ID: ' . $s['lead_form_id'] );

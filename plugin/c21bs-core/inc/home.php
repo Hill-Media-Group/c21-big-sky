@@ -24,9 +24,13 @@ function c21bs_community_post( $town ) {
 /**
  * Photo for a card: the post's featured image, or a labeled placeholder.
  */
-function c21bs_card_photo( $post, $label, $size = 'large', $alt = '' ) {
+function c21bs_card_photo( $post, $label, $size = 'large', $alt = '', $fallback = '' ) {
 	if ( $post && has_post_thumbnail( $post ) ) {
 		return '<div class="c21-photo">' . get_the_post_thumbnail( $post, $size, array( 'loading' => 'lazy', 'alt' => $alt ? $alt : $label ) ) . '</div>';
+	}
+	$id = $fallback ? c21bs_photo_id( $fallback ) : 0;
+	if ( $id ) {
+		return '<div class="c21-photo">' . wp_get_attachment_image( $id, $size, false, array( 'loading' => 'lazy', 'alt' => (string) get_post_meta( $id, '_wp_attachment_image_alt', true ) ) ) . '</div>';
 	}
 	return '<div class="c21-photo"><span class="c21-photo__label">' . esc_html( $label ) . '</span></div>';
 }
@@ -51,7 +55,7 @@ function c21bs_sc_home_communities() {
 		$href  = $url ? ' href="' . esc_url( $url ) . '"' : '';
 		$name  = $wide ? '<span class="c21-display-sm">' . esc_html( $c[0] ) . '</span>' : '<span class="c21-h3">' . esc_html( $c[0] ) . '</span>';
 		return '<' . $tag . ' class="c21-community' . ( $wide ? ' c21-community--feature' : ' c21-community--wide' ) . '"' . $href . '>'
-			. c21bs_card_photo( $p, $c[2], 'large', $c[2] . ', Montana' )
+			. c21bs_card_photo( $p, $c[2], 'large', $c[2] . ', Montana', 'town-' . sanitize_title( $c[0] ) )
 			. '<span class="c21-community__body"><span class="c21-eyebrow">' . esc_html( $c[1] ) . '</span>' . $name . '</span></' . $tag . '>';
 	};
 

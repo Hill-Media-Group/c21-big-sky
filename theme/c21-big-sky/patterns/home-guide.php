@@ -10,11 +10,7 @@
 <section id="guide" class="wp-block-group alignfull c21-section c21-section--guide"><!-- wp:group {"className":"c21-container","layout":{"type":"default"}} -->
 <div class="wp-block-group c21-container"><!-- wp:columns {"className":"c21-split"} -->
 <div class="wp-block-columns c21-split"><!-- wp:column -->
-<div class="wp-block-column"><!-- wp:group {"className":"c21-photo c21-photo--tall","layout":{"type":"default"}} -->
-<div class="wp-block-group c21-photo c21-photo--tall"><!-- wp:paragraph {"className":"c21-photo__label"} -->
-<p class="c21-photo__label">Rural property with a shop and fence line, Mission Valley</p>
-<!-- /wp:paragraph --></div>
-<!-- /wp:group --></div>
+<div class="wp-block-column"><!-- wp:shortcode -->[c21_photo key="guide" class="c21-photo--tall" label="Rural property with a shop and fence line, Mission Valley"]<!-- /wp:shortcode --></div>
 <!-- /wp:column -->
 <!-- wp:column {"className":"c21-stack"} -->
 <div class="wp-block-column c21-stack"><!-- wp:paragraph {"className":"c21-eyebrow c21-eyebrow--rule"} -->
