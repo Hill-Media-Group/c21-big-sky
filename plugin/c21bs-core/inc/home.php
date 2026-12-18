@@ -46,7 +46,7 @@ function c21bs_sc_home_communities() {
 		array( 'Ronan', 'Lake County · Mission Valley', 'Mission Mountains above Ronan farmland' ),
 		array( 'Bigfork', 'Flathead County · North shore', 'Bigfork harbor' ),
 	);
-	$also    = array( 'Thompson Falls', 'St. Ignatius', 'Big Arm', 'Charlo', 'Paradise', 'Kalispell', 'Trout Creek', 'Elmo', 'Saint Regis', 'Whitefish' );
+	$also    = array( 'Thompson Falls', 'St. Ignatius', 'Big Arm', 'Charlo', 'Arlee', 'Elmo', 'Dayton', 'Paradise', 'Trout Creek', 'Kalispell', 'Saint Regis', 'Whitefish' );
 
 	$card = function ( $c, $wide ) {
 		$p     = c21bs_community_post( $c[0] );

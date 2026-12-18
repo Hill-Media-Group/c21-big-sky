@@ -805,6 +805,11 @@ class C21BS_CLI {
 			'st-ignatius'    => array( 'St. Ignatius, MT', 'Lake County', 'Mission Valley', '47.3197', '-114.0937', 7 ),
 			'charlo'         => array( 'Charlo, MT', 'Lake County', 'Mission Valley', '47.4383', '-114.1726', 8 ),
 			'thompson-falls' => array( 'Thompson Falls, MT', 'Sanders County', 'Clark Fork River Valley', '47.5949', '-115.3433', 9 ),
+			'arlee'          => array( 'Arlee, MT', 'Lake County', 'Jocko Valley', '47.1660', '-114.0826', 10 ),
+			'elmo'           => array( 'Elmo, MT', 'Lake County', 'Flathead Lake', '47.8360', '-114.3490', 11 ),
+			'dayton'         => array( 'Dayton, MT', 'Lake County', 'Flathead Lake', '47.8605', '-114.2807', 12 ),
+			'paradise'       => array( 'Paradise, MT', 'Sanders County', 'Clark Fork River Valley', '47.3880', '-114.8000', 13 ),
+			'trout-creek'    => array( 'Trout Creek, MT', 'Sanders County', 'Clark Fork River Valley', '47.8360', '-115.5960', 14 ),
 		);
 		$out = array();
 		foreach ( $base as $slug => $b ) {

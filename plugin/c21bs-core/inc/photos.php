@@ -80,6 +80,11 @@ function c21bs_placeholder_targets() {
 			'st-ignatius-mt'    => 'plan',
 			'charlo-mt'         => 'office-plains',
 			'thompson-falls-mt' => 'town-plains',
+			'arlee-mt'          => 'guide',
+			'elmo-mt'           => 'lake-steps',
+			'dayton-mt'         => 'town-polson',
+			'paradise-mt'       => 'page-plan-your-move',
+			'trout-creek-mt'    => 'office-plains',
 		),
 		'c21_office'    => array(
 			'polson-office' => 'office-polson',

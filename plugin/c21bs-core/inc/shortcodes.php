@@ -105,7 +105,7 @@ function c21bs_agent_card( $post, $contact = true ) {
 		<?php if ( $contact && ( $phone || $email ) ) : ?>
 			<p class="c21-agent__contact">
 				<?php if ( $phone ) : ?><a href="tel:<?php echo esc_attr( c21bs_tel( $phone ) ); ?>"><?php echo esc_html( c21bs_phone_display( $phone ) ); ?></a><?php endif; ?>
-				<?php if ( $email ) : ?><a href="mailto:<?php echo esc_attr( $email ); ?>">Email<span class="screen-reader-text"> <?php echo esc_html( $post->post_title ); ?></span></a><?php endif; ?>
+				<?php if ( $email ) : ?><a href="<?php echo esc_url( c21bs_agent_message_url( $post->ID ) ); ?>">Message<span class="screen-reader-text"> <?php echo esc_html( $post->post_title ); ?></span></a><?php endif; ?>
 			</p>
 		<?php endif; ?>
 	</article>
@@ -199,7 +199,7 @@ function c21bs_sc_agent_details() {
 	}
 	$email = c21bs_meta( $id, 'email' );
 	if ( $email ) {
-		$rows[] = '<li><span>Email</span> <a href="mailto:' . esc_attr( antispambot( $email ) ) . '">' . esc_html( antispambot( $email ) ) . '</a></li>';
+		$rows[] = '<li><span>Email</span> ' . c21bs_agent_message_link( $id ) . '</li>';
 	}
 	foreach ( array( 'areas' => 'Areas served', 'specialties' => 'Specialties', 'languages' => 'Languages', 'license' => 'MT License #' ) as $k => $label ) {
 		$v = c21bs_meta( $id, $k );
@@ -321,7 +321,7 @@ function c21bs_office_block( $o ) {
 	$out .= $o['street'] ? esc_html( $o['street'] ) . '<br>' : '';
 	$out .= esc_html( trim( $o['city'] . ', ' . $o['state'] . ' ' . $o['zip'], ', ' ) ) . '</address>';
 	$out .= $o['phone'] ? '<p><a href="tel:' . esc_attr( c21bs_tel( $o['phone'] ) ) . '">' . esc_html( $o['phone'] ) . '</a></p>' : '';
-	$out .= $o['email'] ? '<p><a href="mailto:' . esc_attr( antispambot( $o['email'] ) ) . '">' . esc_html( antispambot( $o['email'] ) ) . '</a></p>' : '';
+	$out .= $o['email'] ? '<p><a href="' . esc_url( c21bs_page_url( 'plan-your-move' ) . '#plan' ) . '">Send the office a message <span aria-hidden="true">→</span></a></p>' : '';
 	$out .= $o['hours'] ? '<p class="c21-office__hours">' . nl2br( esc_html( $o['hours'] ) ) . '</p>' : '';
 	$out .= $o['map_url'] ? '<p><a class="c21-link" href="' . esc_url( $o['map_url'] ) . '" target="_blank" rel="noopener">Get directions</a></p>' : '';
 	$out .= ! empty( $o['gbp_url'] ) && $here ? '<p><a class="c21-link" href="' . esc_url( $o['gbp_url'] ) . '" target="_blank" rel="noopener">Reviews on Google</a></p>' : '';

@@ -14,6 +14,20 @@
  */
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Link to an agent's Fluent Forms contact form (#contact on their profile) in place of a
+ * mailto: link, so every message is logged in FluentCRM and tagged to the agent.
+ */
+function c21bs_agent_message_url( $id ) {
+	$on_profile = is_singular( 'c21_agent' ) && (int) get_queried_object_id() === (int) $id;
+	return ( $on_profile ? '' : get_permalink( $id ) ) . '#contact';
+}
+
+function c21bs_agent_message_link( $id, $text = '' ) {
+	$text = $text ? $text : 'Send ' . c21bs_first_name( $id ) . ' a message';
+	return '<a class="c21-agent-message" href="' . esc_url( c21bs_agent_message_url( $id ) ) . '">' . esc_html( $text ) . ' <span aria-hidden="true">→</span></a>';
+}
+
 function c21bs_first_name( $id ) {
 	return (string) strtok( get_the_title( $id ), ' ' );
 }
@@ -66,7 +80,7 @@ function c21bs_sc_agent_profile() {
 		}
 	}
 	if ( $email ) {
-		$cells .= '<div class="c21-agent-hero__cell c21-agent-hero__cell--wide"><span class="c21-eyebrow">Email</span><a href="mailto:' . esc_attr( antispambot( $email ) ) . '">' . esc_html( antispambot( $email ) ) . '</a></div>';
+		$cells .= '<div class="c21-agent-hero__cell c21-agent-hero__cell--wide"><span class="c21-eyebrow">Email</span>' . c21bs_agent_message_link( $id ) . '</div>';
 	}
 
 	$meta = array();
@@ -160,7 +174,7 @@ function c21bs_sc_agent_card() {
 		}
 	}
 	if ( $email ) {
-		$cells .= '<div class="c21-agent-card__cell"><span class="c21-eyebrow">Email</span><a href="mailto:' . esc_attr( antispambot( $email ) ) . '">' . esc_html( antispambot( $email ) ) . '</a></div>';
+		$cells .= '<div class="c21-agent-card__cell"><span class="c21-eyebrow">Email</span>' . c21bs_agent_message_link( $id ) . '</div>';
 	}
 	if ( $office && ! empty( $office['street'] ) ) {
 		$cells .= '<div class="c21-agent-card__cell"><span class="c21-eyebrow">Office</span><span>' . esc_html( $office['street'] . ', ' . $office['city'] . ', ' . ( $office['state'] ?: 'MT' ) ) . '</span></div>';
