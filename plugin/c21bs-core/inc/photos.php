@@ -33,7 +33,7 @@ function c21bs_placeholder_manifest() {
 		'lake-dock'     => array( $u . 'photo-1597514947758-d64b6386d2e0', 'Jumping off a dock into the lake in summer', 'Summer afternoons on the dock', 'Anna Hill', 'https://unsplash.com/photos/KHLWstDQnSc', 'summer-dock-lake-montana' ),
 		'lake-steps'    => array( $u . 'photo-1560019333-101c1f0d144a', 'Wooden steps down to a rocky lakeshore', 'Steps down to the shoreline', 'Ashe Walker', 'https://unsplash.com/photos/UXaDv5VUG88', 'steps-rocky-lakeshore-montana' ),
 		'page-search-homes'     => array( $u . 'photo-1641574147722-b9f73e3cc836', 'Small house in an open field below the mountains, Montana', 'Room to breathe', 'Charles Moll', 'https://unsplash.com/photos/EfwwembdTAI', 'house-open-field-mountains-montana' ),
-		'page-sell'             => array( $u . 'photo-1723666497434-8efc3ca124b8', 'Homes on a green hillside under a summer sky', 'Homes on the hillside', 'Peter Robbins', 'https://unsplash.com/photos/GBZMyb02-2M', 'homes-green-hillside-summer' ),
+		'page-sell'             => array( $u . 'photo-1780147618668-d04caf9b32c5', 'Covered wood patio with a dining table looking out on sunlit forest', 'Home in the trees', 'Clay Banks', 'https://unsplash.com/photos/ZkKy2cG92YY', 'rustic-patio-forest-view-home' ),
 		'page-plan-your-move'   => array( $u . 'photo-1649197372763-a896e8ff7043', 'Empty two-lane road leading toward the mountains', 'The road in', 'Autumn Stone', 'https://unsplash.com/photos/VwtBWkugXuI', 'open-road-mountains-moving-to-montana' ),
 		'page-move-to-montana'  => array( $u . 'photo-1611437204174-15ccda5a330d', 'Two-lane country road across open Montana prairie', 'Big Sky Country', 'Thomas Bush IV', 'https://unsplash.com/photos/Yg5hhpstoFY', 'big-sky-country-road-montana' ),
 	);
@@ -47,7 +47,19 @@ function c21bs_placeholder_hero_key() {
 		return 'office-polson';
 	}
 	if ( is_page() ) {
-		$slug = get_post_field( 'post_name', get_queried_object_id() );
+		$slug   = get_post_field( 'post_name', get_queried_object_id() );
+		$parent = (int) wp_get_post_parent_id( get_queried_object_id() );
+		if ( $parent && 'move-to-montana' === get_post_field( 'post_name', $parent ) ) {
+			$chapters = array(
+				'wells-septic-water-rights'             => 'guide',
+				'zoning-covenants-flathead-reservation' => 'town-polson',
+				'winter-in-northwest-montana'           => 'plan',
+				'cost-of-living-property-taxes'         => 'town-hot-springs',
+				'schools-health-care-internet'          => 'office-plains',
+				'buying-land-vs-buying-a-home'          => 'town-ronan',
+			);
+			return $chapters[ $slug ] ?? 'page-move-to-montana';
+		}
 		return isset( c21bs_placeholder_manifest()[ 'page-' . $slug ] ) ? 'page-' . $slug : '';
 	}
 	return '';

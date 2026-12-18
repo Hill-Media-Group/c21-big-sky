@@ -589,6 +589,9 @@ class C21BS_CLI {
 	 * [--remove]
 	 * : Delete every placeholder photo and clear the slots it filled.
 	 *
+	 * [--only=<keys>]
+	 * : Comma-separated photo keys to import (with --force, to replace just those photos).
+	 *
 	 * @subcommand photos
 	 */
 	public function photos( $args, $assoc ) {
@@ -605,8 +608,12 @@ class C21BS_CLI {
 		$ids   = get_option( C21BS_PHOTOS_OPTION, array() );
 		$ids   = is_array( $ids ) ? $ids : array();
 
+		$only = ! empty( $assoc['only'] ) ? array_map( 'trim', explode( ',', $assoc['only'] ) ) : array();
 		foreach ( c21bs_placeholder_manifest() as $key => $m ) {
 			list( $src, $alt, $caption, $by, $page, $file ) = $m;
+			if ( $only && ! in_array( $key, $only, true ) ) {
+				continue;
+			}
 			if ( ! $force && c21bs_photo_id( $key ) ) {
 				WP_CLI::log( "Kept {$key} (#{$ids[ $key ]})" );
 				continue;
