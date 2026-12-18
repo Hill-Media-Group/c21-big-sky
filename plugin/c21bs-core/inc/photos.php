@@ -76,6 +76,10 @@ function c21bs_placeholder_targets() {
 			'hot-springs-mt' => 'town-hot-springs',
 			'ronan-mt'       => 'town-ronan',
 			'bigfork-mt'     => 'town-bigfork',
+			'big-arm-mt'        => 'lake-dock',
+			'st-ignatius-mt'    => 'plan',
+			'charlo-mt'         => 'office-plains',
+			'thompson-falls-mt' => 'town-plains',
 		),
 		'c21_office'    => array(
 			'polson-office' => 'office-polson',
