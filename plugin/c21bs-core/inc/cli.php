@@ -810,6 +810,17 @@ class C21BS_CLI {
 			'dayton'         => array( 'Dayton, MT', 'Lake County', 'Flathead Lake', '47.8605', '-114.2807', 12 ),
 			'paradise'       => array( 'Paradise, MT', 'Sanders County', 'Clark Fork River Valley', '47.3880', '-114.8000', 13 ),
 			'trout-creek'    => array( 'Trout Creek, MT', 'Sanders County', 'Clark Fork River Valley', '47.8360', '-115.5960', 14 ),
+			'kalispell'      => array( 'Kalispell, MT', 'Flathead County', 'Flathead Valley', '48.1958', '-114.3129', 15 ),
+			'whitefish'      => array( 'Whitefish, MT', 'Flathead County', 'Flathead Valley', '48.4111', '-114.3376', 16 ),
+			'columbia-falls' => array( 'Columbia Falls, MT', 'Flathead County', 'Flathead Valley', '48.3725', '-114.1814', 17 ),
+			'kila'           => array( 'Kila, MT', 'Flathead County', 'Flathead Valley', '48.1083', '-114.4436', 18 ),
+			'missoula'       => array( 'Missoula, MT', 'Missoula County', 'Missoula Valley', '46.8721', '-113.9940', 19 ),
+			'lolo'           => array( 'Lolo, MT', 'Missoula County', 'Bitterroot Valley', '46.7588', '-114.0800', 20 ),
+			'florence'       => array( 'Florence, MT', 'Ravalli County', 'Bitterroot Valley', '46.6316', '-114.0790', 21 ),
+			'huson'          => array( 'Huson, MT', 'Missoula County', 'Clark Fork River Valley', '47.0285', '-114.3401', 22 ),
+			'alberton'       => array( 'Alberton, MT', 'Mineral County', 'Clark Fork River Valley', '47.0021', '-114.4790', 23 ),
+			'bonner'         => array( 'Bonner, MT', 'Missoula County', 'Blackfoot River Valley', '46.8771', '-113.8640', 24 ),
+			'st-regis'       => array( 'St. Regis, MT', 'Mineral County', 'Clark Fork River Valley', '47.2999', '-115.1000', 25 ),
 		);
 		$out = array();
 		foreach ( $base as $slug => $b ) {
