@@ -353,8 +353,12 @@ function c21bs_sc_community_talk() {
 	$out .= '<div class="c21-community-talk__head"><p class="c21-eyebrow c21-eyebrow--rule">Your ' . esc_html( $town ) . ' agents</p><h2 id="talk-h" class="c21-h1">Ask someone who lives here</h2>';
 	$out .= $text ? '<p class="c21-muted">' . esc_html( $text ) . '</p>' : '';
 	$out .= '<p><a class="c21-btn" href="#plan">Ask a ' . esc_html( $town ) . ' agent</a></p></div>';
-	$out .= '<div class="c21-community-talk__agents">';
-	foreach ( c21bs_community_agent_posts( $id, $office ) as $p ) {
+	$out .= '<div class="c21-community-talk__side"><div class="c21-community-talk__agents">';
+	// Every agent serving the town is rendered and shuffled; CSS shows three. A small script
+	// reshuffles on each visit so the pick stays fair when the page is cached.
+	$agents = c21bs_community_agent_posts( $id, $office, -1 );
+	shuffle( $agents );
+	foreach ( $agents as $p ) {
 		$role = c21bs_meta( $p->ID, 'title' );
 		$img  = get_the_post_thumbnail( $p, 'medium_large', array( 'loading' => 'lazy', 'alt' => '' ) );
 		$out .= '<a class="c21-agent" href="' . esc_url( get_permalink( $p ) ) . '"><span class="c21-photo">' . $img . '</span>'
@@ -362,7 +366,10 @@ function c21bs_sc_community_talk() {
 			. ( $role ? '<span class="c21-agent__role">' . esc_html( $role ) . '</span>' : '' ) . '</a>';
 	}
 	$out .= '</div>';
-	$out .= c21bs_community_all_agents_link( $office );
+	if ( count( $agents ) > 3 ) {
+		$out .= '<script>(function(g){if(!g)return;var a=[].slice.call(g.children);for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}a.forEach(function(n){g.appendChild(n);});})(document.currentScript.previousElementSibling);</script>';
+	}
+	$out .= c21bs_community_all_agents_link( $office ) . '</div>';
 	return $out . '</div></section>';
 }
 
