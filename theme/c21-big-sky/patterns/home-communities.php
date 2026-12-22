@@ -14,7 +14,7 @@
 <p class="c21-eyebrow c21-eyebrow--rule">03 · Where to live</p>
 <!-- /wp:paragraph -->
 <!-- wp:heading {"className":"c21-h1"} -->
-<h2 class="wp-block-heading c21-h1">Fourteen towns, each with its own pace. Find the one that fits.</h2>
+<h2 class="wp-block-heading c21-h1">Every town has its own pace. Find the one that fits.</h2>
 <!-- /wp:heading --></div>
 <!-- /wp:group -->
 <!-- wp:paragraph -->
