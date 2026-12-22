@@ -18,7 +18,7 @@
 <!-- /wp:heading --></div>
 <!-- /wp:group -->
 <!-- wp:paragraph -->
-<p><a class="c21-link" href="/communities/">All 14 community guides</a></p>
+<p><a class="c21-link" href="/communities/">All community guides</a></p>
 <!-- /wp:paragraph --></div>
 <!-- /wp:group -->
 <!-- wp:shortcode -->[c21_home_communities]<!-- /wp:shortcode --></div>

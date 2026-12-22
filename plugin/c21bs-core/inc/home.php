@@ -84,7 +84,7 @@ function c21bs_sc_stats() {
 		array( '30+', 'Years selling northwest Montana' ),
 		array( (string) count( $offices ), 'Offices' . ( $cities ? ' · ' . $cities : '' ) ),
 		array( (string) $agents, 'Local agents' ),
-		array( '14', 'Communities we serve' ),
+		array( (string) (int) wp_count_posts( 'c21_community' )->publish, 'Communities we serve' ),
 	);
 	$out = '<div class="c21-stats">';
 	foreach ( $stats as $s ) {
