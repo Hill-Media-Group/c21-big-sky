@@ -569,8 +569,8 @@ a.c21-steps__card:hover .c21-h3 { text-decoration: underline; text-decoration-co
 .c21-hero--agent, .c21-hero--guide { display: flex; flex-direction: column; justify-content: flex-end; }
 .c21-hero--agent > .c21-hero__inner, .c21-hero--guide > .c21-hero__inner { position: relative; padding-top: 180px; }
 /* Every page hero grows with its copy, so long titles and photo captions never run under the logo. */
-.c21-hero--page { display: flex; flex-direction: column; justify-content: flex-end; }
-.c21-hero--page > .c21-hero__inner { position: relative; padding-top: 180px; }
+.c21-hero--page { display: flex; flex-direction: column; justify-content: flex-start; }
+.c21-hero--page > .c21-hero__inner { position: relative; margin-top: auto !important; padding-top: 180px; }
 @media (max-width: 900px) { .c21-hero--page > .c21-hero__inner { padding-top: 170px; } }
 @media (max-width: 700px) {
 	.c21-hero--agent, .c21-hero--guide { min-height: 0; }
