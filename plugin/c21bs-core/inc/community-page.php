@@ -352,7 +352,7 @@ function c21bs_sc_community_talk() {
 	$out  = '<section id="talk" class="c21-community-talk c21-band" aria-labelledby="talk-h"><div class="c21-wrap c21-community-talk__grid">';
 	$out .= '<div class="c21-community-talk__head"><p class="c21-eyebrow c21-eyebrow--rule">Your ' . esc_html( $town ) . ' agents</p><h2 id="talk-h" class="c21-h1">Ask someone who lives here</h2>';
 	$out .= $text ? '<p class="c21-muted">' . esc_html( $text ) . '</p>' : '';
-	$out .= '<p><a class="c21-btn" href="#plan">Ask a ' . esc_html( $town ) . ' agent</a></p></div>';
+	$out .= '<p><a class="c21-btn" href="#plan">Ask ' . esc_html( c21bs_a_an( $town ) ) . ' agent</a></p></div>';
 	$out .= '<div class="c21-community-talk__side"><div class="c21-community-talk__agents">';
 	// Every agent serving the town is rendered and shuffled; CSS shows three. A small script
 	// reshuffles on each visit so the pick stays fair when the page is cached.

@@ -111,6 +111,11 @@ function c21bs_sc_utility_bar() {
 	return $out . '</span></div>';
 }
 
+/** "a Polson", "an Arlee". */
+function c21bs_a_an( $word ) {
+	return ( preg_match( '/^[aeiou]/i', $word ) ? 'an ' : 'a ' ) . $word;
+}
+
 /**
  * [c21_plan_button class="c21-btn--dark"]: the one header action. Opens the Plan Your Move
  * page (or jumps to its form when already there). Agent and community pages jump to their own form.
@@ -126,7 +131,7 @@ function c21bs_sc_plan_button( $atts ) {
 		$atts['label'] = 'Get a pricing opinion';
 		$href          = '#pricing';
 	} elseif ( is_singular( 'c21_community' ) ) {
-		$atts['label'] = 'Talk to a ' . c21bs_community_town( get_queried_object_id() ) . ' agent';
+		$atts['label'] = 'Talk to ' . c21bs_a_an( c21bs_community_town( get_queried_object_id() ) ) . ' agent';
 		$href          = '#talk';
 	}
 	return '<a class="' . esc_attr( trim( 'c21-btn ' . $atts['class'] ) ) . '" href="' . esc_attr( $href ) . '">' . esc_html( $atts['label'] ) . '</a>';

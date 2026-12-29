@@ -115,7 +115,7 @@
 .c21-hero__inner { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 var(--pad-x) 72px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 40px; }
 .c21-hero__copy { max-width: 860px; display: flex; flex-direction: column; gap: 24px; }
 .c21-hero__copy > * { margin: 0; }
-.c21-hero__eyebrow { color: var(--gold) !important; margin: 0; }
+.c21-hero__eyebrow { color: #e4d8b4 !important; margin: 0; text-shadow: 0 1px 2px rgba(37, 37, 38, .7), 0 0 14px rgba(37, 37, 38, .6); }
 .c21-hero .c21-display { color: var(--white); }
 .c21-hero__lead { color: rgba(255, 255, 255, .88); max-width: 620px; }
 .c21-hero__copy .wp-block-buttons { padding-top: 8px; }
