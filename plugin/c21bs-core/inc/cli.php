@@ -475,10 +475,10 @@ class C21BS_CLI {
 	 * [--force]
 	 * : Replace the content, excerpt and FAQs of pages and communities that already exist.
 	 *
-	 * @subcommand content
-	 *
 	 * [--only=<slugs>]
 	 * : Comma-separated page or community slugs, to load just those.
+	 *
+	 * @subcommand content
 	 */
 	public function content( $args, $assoc ) {
 		$force = ! empty( $assoc['force'] );
