@@ -4,6 +4,7 @@
  *
  * [c21_idx_search mode="quick|full"]   MLS search embed (placeholder until provider is set)
  * [c21_lead_form]                      Sitewide realtor/newsletter form
+ * [c21_seller_form]                    Pricing opinion request (Sell page)
  * [c21_agent_form]                     Routed agent contact form (agent pages)
  * [c21_agents office="" area="" limit=""]
  * [c21_communities limit=""]
@@ -26,7 +27,7 @@ defined( 'ABSPATH' ) || exit;
 
 add_action( 'init', function () {
 	$codes = array(
-		'c21_idx_search', 'c21_lead_form', 'c21_agent_form', 'c21_agents', 'c21_communities',
+		'c21_idx_search', 'c21_lead_form', 'c21_agent_form', 'c21_seller_form', 'c21_agents', 'c21_communities',
 		'c21_agent_details', 'c21_community_quick_answer', 'c21_community_facts', 'c21_faqs',
 		'c21_community_agents', 'c21_community_listings_link', 'c21_office', 'c21_offices',
 		'c21_breadcrumbs', 'c21_year', 'c21_mls_disclaimer', 'c21_community_nav', 'c21_community_homes',
@@ -80,6 +81,10 @@ function c21bs_render_fluent_form( $setting_key, $label ) {
 
 function c21bs_sc_lead_form() {
 	return c21bs_render_fluent_form( 'lead_form_id', 'sitewide form' );
+}
+
+function c21bs_sc_seller_form() {
+	return c21bs_render_fluent_form( 'seller_form_id', 'seller form' );
 }
 
 function c21bs_sc_agent_form() {
@@ -170,7 +175,9 @@ function c21bs_sc_communities( $atts ) {
 	}
 	$out = '<div class="c21-grid c21-grid--communities">';
 	foreach ( $posts as $p ) {
-		$img     = get_the_post_thumbnail( $p, 'large', array( 'loading' => 'lazy', 'alt' => $p->post_title . ' Montana' ) );
+		$tid     = (int) get_post_thumbnail_id( $p );
+		$own_alt = c21bs_photo_credit( $tid ) ? (string) get_post_meta( $tid, '_wp_attachment_image_alt', true ) : '';
+		$img     = get_the_post_thumbnail( $p, 'large', array( 'loading' => 'lazy', 'alt' => $own_alt ? $own_alt : $p->post_title . ' Montana' ) );
 		$county  = c21bs_meta( $p->ID, 'county' );
 		$excerpt = has_excerpt( $p ) ? get_the_excerpt( $p ) : '';
 		$out    .= '<article class="c21-card c21-community-card"><a class="c21-card__media" href="' . esc_url( get_permalink( $p ) ) . '" tabindex="-1" aria-hidden="true">'

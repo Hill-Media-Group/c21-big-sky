@@ -29,6 +29,7 @@ function c21bs_settings_defaults() {
 		'agent_cc_email'     => '',
 		'lead_form_id'       => 0,
 		'agent_form_id'      => 0,
+		'seller_form_id'     => 0,
 		'double_optin'       => 1,
 		'idx_quick_search'   => '',
 		'idx_full_search'    => '',
@@ -93,6 +94,7 @@ function c21bs_sanitize_settings( $input ) {
 	$clean['agent_cc_email'] = sanitize_email( $input['agent_cc_email'] ?? '' );
 	$clean['lead_form_id']   = absint( $input['lead_form_id'] ?? 0 );
 	$clean['agent_form_id']  = absint( $input['agent_form_id'] ?? 0 );
+	$clean['seller_form_id'] = absint( $input['seller_form_id'] ?? 0 );
 	$clean['double_optin']   = empty( $input['double_optin'] ) ? 0 : 1;
 	$clean['idx_search_url'] = esc_url_raw( $input['idx_search_url'] ?? '' );
 	$clean['mls_disclaimer'] = wp_kses_post( $input['mls_disclaimer'] ?? '' );
@@ -135,6 +137,8 @@ function c21bs_render_settings() {
 					<p class="description">Optional. Broker/office copy of every agent-page inquiry.</p></td></tr>
 				<tr><th scope="row">Sitewide form ID</th><td><?php $text( "{$name}[lead_form_id]", $s['lead_form_id'], 'number' ); ?></td></tr>
 				<tr><th scope="row">Agent contact form ID</th><td><?php $text( "{$name}[agent_form_id]", $s['agent_form_id'], 'number' ); ?></td></tr>
+				<tr><th scope="row">Seller form ID</th><td><?php $text( "{$name}[seller_form_id]", $s['seller_form_id'], 'number' ); ?>
+					<p class="description">Shown on the Sell page. Goes to the office lead email.</p></td></tr>
 				<tr><th scope="row">Newsletter double opt-in</th><td>
 					<label><input type="checkbox" name="<?php echo esc_attr( "{$name}[double_optin]" ); ?>" value="1" <?php checked( $s['double_optin'] ); ?>> Send FluentCRM confirmation email before subscribing</label>
 				</td></tr>

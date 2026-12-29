@@ -113,8 +113,10 @@ function c21bs_hero_media_html( $m ) {
 		$out   .= '<video class="c21-hero__video" muted loop playsinline preload="metadata"' . ( $poster ? ' poster="' . esc_url( $poster ) . '"' : '' ) . '>'
 			. '<source src="' . esc_url( $m['video'] ) . '"' . ( $m['type'] ? ' type="' . esc_attr( $m['type'] ) . '"' : '' ) . '></video>';
 	} else {
+		$pos  = (string) get_post_meta( $m['image'], '_c21_position', true );
 		$out .= wp_get_attachment_image( $m['image'], 'full', false, array(
 			'class'         => 'c21-hero__img',
+			'style'         => $pos ? 'object-position:' . $pos : '',
 			'alt'           => '',
 			'loading'       => 'eager',
 			'fetchpriority' => 'high',
@@ -145,11 +147,19 @@ add_filter( 'render_block_core/group', function ( $html, $block ) {
 	return false === $pos ? $html : substr( $html, 0, $pos + 1 ) . c21bs_hero_media_html( $m ) . substr( $html, $pos + 1 );
 }, 10, 2 );
 
-// [c21_hero_caption]: the caption text, only when the hero has media.
+// [c21_hero_caption]: the caption text, plus the photo credit when the photo's license asks for one.
 add_action( 'init', function () {
 	add_shortcode( 'c21_hero_caption', function () {
 		$m = c21bs_hero_media();
-		return ( $m['image'] || $m['video'] ) ? esc_html( $m['caption'] ) : '';
+		if ( ! $m['image'] && ! $m['video'] ) {
+			return '';
+		}
+		$credit = $m['video'] ? null : c21bs_photo_credit( $m['image'] );
+		if ( ! $credit ) {
+			return esc_html( $m['caption'] );
+		}
+		$caption = $m['caption'] ? $m['caption'] : (string) wp_get_attachment_caption( $m['image'] );
+		return '<span class="c21-hero__place">' . esc_html( $caption ) . '</span> <span class="c21-hero__credit">' . c21bs_photo_credit_html( $credit ) . '</span>';
 	} );
 } );
 

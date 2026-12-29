@@ -26,7 +26,10 @@ function c21bs_community_post( $town ) {
  */
 function c21bs_card_photo( $post, $label, $size = 'large', $alt = '', $fallback = '' ) {
 	if ( $post && has_post_thumbnail( $post ) ) {
-		return '<div class="c21-photo">' . get_the_post_thumbnail( $post, $size, array( 'loading' => 'lazy', 'alt' => $alt ? $alt : $label ) ) . '</div>';
+		$tid = (int) get_post_thumbnail_id( $post );
+		$own = c21bs_photo_credit( $tid ) ? (string) get_post_meta( $tid, '_wp_attachment_image_alt', true ) : '';
+		$own = $own ? $own : ( $alt ? $alt : $label );
+		return '<div class="c21-photo">' . get_the_post_thumbnail( $post, $size, array( 'loading' => 'lazy', 'alt' => $own ) ) . '</div>';
 	}
 	$id = $fallback ? c21bs_photo_id( $fallback ) : 0;
 	if ( $id ) {

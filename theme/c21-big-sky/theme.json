@@ -336,6 +336,13 @@
 			"postTypes": [
 				"page"
 			]
+		},
+		{
+			"name": "page-plain",
+			"title": "Plain text page (policies, credits)",
+			"postTypes": [
+				"page"
+			]
 		}
 	]
 }

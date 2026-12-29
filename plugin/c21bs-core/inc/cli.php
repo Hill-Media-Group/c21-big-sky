@@ -2,8 +2,10 @@
 /**
  * wp c21 seed      Build pages, communities, forms, CRM list/tags and settings. Safe to re-run.
  * wp c21 status    Show what is configured.
- * wp c21 content [--force]   Load the guide, page and community content from content/.
+ * wp c21 content [--force] [--only=slugs]   Load the guide, page and community content from content/.
  * wp c21 photos [--force|--remove]   Placeholder photos in empty photo slots.
+ * wp c21 town-photos [--force] [--only=slugs]   One real, licensed photo per community.
+ * wp c21 forms     Create any contact form that is missing.
  * wp c21 community <slug> [--force-content]   Rebuild one community page from the seed outline.
  * wp c21 import-agents [--dry-run] [--force-content]   Import agents from the current century21bigsky.com site.
  */
@@ -84,27 +86,13 @@ class C21BS_CLI {
 			$s['offices'][ $o ]['state'] = $s['offices'][ $o ]['state'] ?? '' ?: 'MT';
 		}
 
-		$defs = c21bs_form_definitions( $titles );
-		foreach ( array( 'lead' => 'lead_form_id', 'agent' => 'agent_form_id' ) as $key => $setting ) {
-			$existing = (int) ( $s[ $setting ] ?? 0 );
-			if ( $existing && class_exists( '\\FluentForm\\App\\Models\\Form' ) && \FluentForm\App\Models\Form::find( $existing ) ) {
-				WP_CLI::log( "Form exists: {$defs[ $key ]['title']} (#{$existing})" );
-				continue;
-			}
-			$new = c21bs_create_fluent_form( $defs[ $key ] );
-			if ( $new ) {
-				$s[ $setting ] = $new;
-				WP_CLI::success( "Created form: {$defs[ $key ]['title']} (#{$new})" );
-			} else {
-				WP_CLI::warning( "Could not create form {$defs[ $key ]['title']}. Is Fluent Forms active?" );
-			}
-		}
+		$s = $this->ensure_forms( $s, $titles );
 		update_option( C21BS_OPTION, $s );
 
 		// FluentCRM list and tags.
 		if ( function_exists( 'FluentCrmApi' ) ) {
 			c21bs_crm_list_id( 'Newsletter' );
-			foreach ( array( 'Source: Website', 'Lead: Wants Realtor', 'Lead: Agent Inquiry' ) as $t ) {
+			foreach ( array( 'Source: Website', 'Lead: Wants Realtor', 'Lead: Agent Inquiry', 'Lead: Seller' ) as $t ) {
 				c21bs_crm_tag_id( $t );
 			}
 			WP_CLI::log( 'FluentCRM list "Newsletter" and lead tags are in place.' );
@@ -488,6 +476,9 @@ class C21BS_CLI {
 	 * : Replace the content, excerpt and FAQs of pages and communities that already exist.
 	 *
 	 * @subcommand content
+	 *
+	 * [--only=<slugs>]
+	 * : Comma-separated page or community slugs, to load just those.
 	 */
 	public function content( $args, $assoc ) {
 		$force = ! empty( $assoc['force'] );
@@ -495,36 +486,52 @@ class C21BS_CLI {
 		if ( $admin ) {
 			wp_set_current_user( $admin[0]->ID );
 		}
+		$only = ! empty( $assoc['only'] ) ? array_map( 'trim', explode( ',', $assoc['only'] ) ) : array();
 		$dir  = C21BS_DIR . 'content/';
 		$read = function ( $path ) {
 			return file_exists( $path ) ? (string) file_get_contents( $path ) : ''; // phpcs:ignore
 		};
 
-		// Guide hub, then its chapters as child pages using the chapter template.
-		$hub_meta = json_decode( $read( $dir . 'guide/hub.json' ), true ) ?: array();
-		$hub      = $this->content_page( 'move-to-montana', 'Move to Montana', $read( $dir . 'guide/hub.html' ), $hub_meta, $force, 0, 4 );
-		$order    = 0;
-		foreach ( c21bs_guide_chapters() as $slug => $c ) {
-			$meta = json_decode( $read( $dir . 'guide/' . $slug . '.json' ), true ) ?: array();
-			$this->content_page( $slug, $meta['title'] ?? $c[0], $read( $dir . 'guide/' . $slug . '.html' ), $meta, $force, $hub, ++$order, 'page-guide' );
+		if ( ! $only || in_array( 'move-to-montana', $only, true ) ) {
+			// Guide hub, then its chapters as child pages using the chapter template.
+			$hub_meta = json_decode( $read( $dir . 'guide/hub.json' ), true ) ?: array();
+			$hub      = $this->content_page( 'move-to-montana', 'Move to Montana', $read( $dir . 'guide/hub.html' ), $hub_meta, $force, 0, 4 );
+			$order    = 0;
+			foreach ( c21bs_guide_chapters() as $slug => $c ) {
+				$meta = json_decode( $read( $dir . 'guide/' . $slug . '.json' ), true ) ?: array();
+				$this->content_page( $slug, $meta['title'] ?? $c[0], $read( $dir . 'guide/' . $slug . '.html' ), $meta, $force, $hub, ++$order, 'page-guide' );
+			}
 		}
 
 		$pages = array(
 			'plan-your-move' => array( 'Plan your move to northwest Montana', '', array( 'excerpt' => 'Tell us where you’re coming from. We’ll take it from there.', 'desc' => 'Planning a move to Polson, Plains or northwest Montana? Start with the relocation guide, explore communities, or talk with a local Century 21 Big Sky agent.' ), 5 ),
 			'search-homes'   => array( 'Search homes for sale', $this->sc( '[c21_idx_search mode="full"]' ), array( 'excerpt' => 'Lakefront, acreage, ranches and in-town homes across Lake and Sanders counties, straight from the MLS.' ), 1 ),
-			'sell'           => array( 'Sell your home', implode( "\n\n", array(
-				$this->p( 'Selling a home in northwest Montana is not the same as selling one in a subdivision back east. Buyers ask about wells, septic, water rights, easements, shoreline permits and winter access, and many of them are shopping from another state. The listing has to answer those questions before they are asked.' ),
-				$this->p( 'Our agents live in Polson, Plains and the towns around them. We price from what has actually sold nearby, prepare the paperwork rural buyers expect, and market the property to the local buyers and the out-of-state buyers who are moving here.' ),
-			) ), array( 'excerpt' => 'Pricing, marketing and closing for homes, land and waterfront, from agents who live here and sell it every day.', 'faqs' => "Q: How do you price a rural or waterfront property?\nA: From recent sales of comparable property nearby, adjusted for what makes rural land different: acreage, frontage, outbuildings, the well and septic, access and views. We walk the property before we give you a number.\n\nQ: What paperwork should I have ready?\nA: The well log, septic permit and pumping records, water right numbers, any survey or certificate of survey, covenants, and a year of utility or propane bills. Buyers on rural property ask for all of it.\n\nQ: Do you market to buyers outside Montana?\nA: Yes. Many buyers here are relocating from other states, so listings go to the MLS and the CENTURY 21 network with the details an out-of-state buyer needs to take the next step.\n\nQ: What happens to my water right when I sell?\nA: It goes with the land. A water right ownership update is filed with the Montana DNRC within 60 days of the deed being recorded. Your title company will confirm who files it." ), 3 ),
 		);
 		foreach ( $pages as $slug => $pg ) {
 			list( $title, $content, $meta, $menu ) = $pg;
-			$this->content_page( $slug, $title, $content, $meta, $force, 0, $menu );
+			if ( ! $only || in_array( $slug, $only, true ) ) {
+				$this->content_page( $slug, $title, $content, $meta, $force, 0, $menu );
+			}
+		}
+
+		// Pages with their copy in content/pages/. slug => menu order, template.
+		foreach ( array( 'sell' => array( 3, '' ), 'careers' => array( 8, '' ), 'privacy-policy' => array( 20, 'page-plain' ), 'photo-credits' => array( 21, 'page-plain' ) ) as $slug => $pg ) {
+			if ( $only && ! in_array( $slug, $only, true ) ) {
+				continue;
+			}
+			$meta = json_decode( $read( $dir . 'pages/' . $slug . '.json' ), true ) ?: array();
+			// WordPress ships an unpublished sample privacy page: replace that one even without --force.
+			$found  = get_page_by_path( $slug );
+			$sample = $found && 'draft' === $found->post_status && 'privacy-policy' === $slug;
+			$this->content_page( $slug, $meta['title'] ?? $slug, $read( $dir . 'pages/' . $slug . '.html' ), $meta, $force || $sample, 0, $pg[0], $pg[1] );
 		}
 
 		// Community guides.
 		foreach ( glob( $dir . 'communities/*.html' ) as $file ) {
 			$slug = basename( $file, '.html' );
+			if ( $only && ! in_array( $slug, $only, true ) ) {
+				continue;
+			}
 			$post = get_page_by_path( $slug, OBJECT, 'c21_community' );
 			if ( ! $post ) {
 				WP_CLI::warning( "Community {$slug} not found." );
@@ -571,6 +578,9 @@ class C21BS_CLI {
 		}
 		if ( ! empty( $meta['desc'] ) && ( $force || '' === (string) c21bs_meta( $id, 'meta_description' ) ) ) {
 			c21bs_update_meta( $id, 'meta_description', $meta['desc'] );
+		}
+		if ( ! empty( $meta['seo_title'] ) && ( $force || '' === (string) c21bs_meta( $id, 'seo_title' ) ) ) {
+			c21bs_update_meta( $id, 'seo_title', $meta['seo_title'] );
 		}
 		WP_CLI::log( ( $existing ? ( $force ? 'Updated' : 'Kept' ) : 'Created' ) . " page: {$title} " . get_permalink( $id ) );
 		return (int) $id;
@@ -687,6 +697,98 @@ class C21BS_CLI {
 	}
 
 	/**
+	 * Import the licensed town photos (inc/town-photos.php) and set each as its community's
+	 * featured image. Photos chosen by an editor are never replaced. Pauses between downloads.
+	 *
+	 * ## OPTIONS
+	 *
+	 * [--force]
+	 * : Download again and replace the town photos already imported.
+	 *
+	 * [--only=<slugs>]
+	 * : Comma-separated community slugs.
+	 *
+	 * @subcommand town-photos
+	 */
+	public function town_photos( $args, $assoc ) {
+		require_once ABSPATH . 'wp-admin/includes/media.php';
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+		require_once ABSPATH . 'wp-admin/includes/image.php';
+		$force  = ! empty( $assoc['force'] );
+		$only   = ! empty( $assoc['only'] ) ? array_map( 'trim', explode( ',', $assoc['only'] ) ) : array();
+		$failed = array();
+		foreach ( c21bs_town_photo_manifest() as $slug => $m ) {
+			if ( $only && ! in_array( $slug, $only, true ) ) {
+				continue;
+			}
+			$p = get_page_by_path( $slug, OBJECT, 'c21_community' );
+			if ( ! $p ) {
+				WP_CLI::warning( "{$slug}: no community page." );
+				continue;
+			}
+			$id  = c21bs_town_photo_id( $slug );
+			$old = $id;
+			if ( ! $id || $force ) {
+				$new = c21bs_import_town_photo( $slug, $m );
+				sleep( 15 );
+				if ( is_wp_error( $new ) ) {
+					$failed[] = $slug;
+					WP_CLI::warning( "{$slug}: " . $new->get_error_message() );
+					continue;
+				}
+				$id = (int) $new;
+			} else {
+				c21bs_save_town_photo_meta( $id, $slug, $m );
+			}
+			$cur = (int) get_post_thumbnail_id( $p );
+			if ( ! $cur || c21bs_is_placeholder( $cur ) || get_post_meta( $cur, '_c21_town_photo', true ) ) {
+				set_post_thumbnail( $p, $id );
+				WP_CLI::log( "{$p->post_title}: photo #{$id}" );
+			} else {
+				WP_CLI::log( "{$p->post_title}: kept the photo an editor picked" );
+			}
+			if ( $old && $old !== $id ) {
+				wp_delete_attachment( $old, true );
+			}
+		}
+		if ( $failed ) {
+			WP_CLI::error( 'Not imported: ' . implode( ', ', $failed ) . '. Run again with --only.' );
+		}
+		WP_CLI::success( 'Town photos are in place.' );
+	}
+
+	/**
+	 * Create any contact form (sitewide, agent, seller) that does not exist yet.
+	 */
+	public function forms() {
+		$admin = get_users( array( 'role' => 'administrator', 'number' => 1 ) );
+		if ( $admin ) {
+			wp_set_current_user( $admin[0]->ID );
+		}
+		$s = get_option( C21BS_OPTION, array() );
+		update_option( C21BS_OPTION, $this->ensure_forms( is_array( $s ) ? $s : array(), wp_list_pluck( get_posts( array( 'post_type' => 'c21_community', 'posts_per_page' => 100, 'orderby' => array( 'menu_order' => 'ASC', 'title' => 'ASC' ) ) ), 'post_title' ) ) );
+	}
+
+	private function ensure_forms( $s, $titles ) {
+		$defs = c21bs_form_definitions( $titles );
+		foreach ( array( 'lead' => 'lead_form_id', 'agent' => 'agent_form_id', 'seller' => 'seller_form_id' ) as $key => $setting ) {
+			$existing = (int) ( $s[ $setting ] ?? 0 );
+			if ( $existing && class_exists( '\\FluentForm\\App\\Models\\Form' ) && \FluentForm\App\Models\Form::find( $existing ) ) {
+				WP_CLI::log( "Form exists: {$defs[ $key ]['title']} (#{$existing})" );
+				continue;
+			}
+			$new = c21bs_create_fluent_form( $defs[ $key ] );
+			if ( $new ) {
+				$s[ $setting ] = $new;
+				WP_CLI::success( "Created form: {$defs[ $key ]['title']} (#{$new})" );
+			} else {
+				WP_CLI::warning( "Could not create form {$defs[ $key ]['title']}. Is Fluent Forms active?" );
+			}
+		}
+		return $s;
+	}
+
+	/**
 	 * Photo pair (with captions) under "Life on Flathead Lake" in the Polson guide.
 	 */
 	private function polson_gallery() {
@@ -747,6 +849,7 @@ class C21BS_CLI {
 		$s = c21bs_settings();
 		WP_CLI::log( 'Lead form ID: ' . $s['lead_form_id'] );
 		WP_CLI::log( 'Agent form ID: ' . $s['agent_form_id'] );
+		WP_CLI::log( 'Seller form ID: ' . $s['seller_form_id'] );
 		WP_CLI::log( 'Lead email: ' . $s['lead_email'] );
 		WP_CLI::log( 'IDX quick search: ' . ( $s['idx_quick_search'] ? 'set' : 'placeholder' ) );
 		WP_CLI::log( 'Communities: ' . wp_count_posts( 'c21_community' )->publish );

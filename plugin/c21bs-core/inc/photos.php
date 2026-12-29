@@ -46,6 +46,9 @@ function c21bs_placeholder_hero_key() {
 	if ( is_post_type_archive( 'c21_agent' ) ) {
 		return 'office-polson';
 	}
+	if ( is_page( 'careers' ) ) {
+		return 'office-polson';
+	}
 	if ( is_page() ) {
 		$slug   = get_post_field( 'post_name', get_queried_object_id() );
 		$parent = (int) wp_get_post_parent_id( get_queried_object_id() );
@@ -66,37 +69,10 @@ function c21bs_placeholder_hero_key() {
 }
 
 /**
- * Where each photo goes. Communities and offices by post slug; the front page hero by key.
+ * Where each photo goes, by post slug. Communities have their own real photos: see inc/town-photos.php.
  */
 function c21bs_placeholder_targets() {
 	return array(
-		'c21_community' => array(
-			'polson-mt'      => 'town-polson',
-			'plains-mt'      => 'town-plains',
-			'hot-springs-mt' => 'town-hot-springs',
-			'ronan-mt'       => 'town-ronan',
-			'bigfork-mt'     => 'town-bigfork',
-			'big-arm-mt'        => 'lake-dock',
-			'st-ignatius-mt'    => 'plan',
-			'charlo-mt'         => 'office-plains',
-			'thompson-falls-mt' => 'town-plains',
-			'arlee-mt'          => 'guide',
-			'elmo-mt'           => 'lake-steps',
-			'dayton-mt'         => 'town-polson',
-			'paradise-mt'       => 'page-plan-your-move',
-			'trout-creek-mt'    => 'office-plains',
-			'kalispell-mt'      => 'hero',
-			'whitefish-mt'      => 'plan',
-			'columbia-falls-mt' => 'page-move-to-montana',
-			'kila-mt'           => 'guide',
-			'missoula-mt'       => 'page-plan-your-move',
-			'lolo-mt'           => 'town-ronan',
-			'florence-mt'       => 'office-plains',
-			'huson-mt'          => 'town-plains',
-			'alberton-mt'       => 'page-search-homes',
-			'bonner-mt'         => 'lake-steps',
-			'st-regis-mt'       => 'town-hot-springs',
-		),
 		'c21_office'    => array(
 			'polson-office' => 'office-polson',
 			'plains-office' => 'office-plains',

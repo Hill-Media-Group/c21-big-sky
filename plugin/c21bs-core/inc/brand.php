@@ -122,6 +122,9 @@ function c21bs_sc_plan_button( $atts ) {
 	if ( is_singular( 'c21_agent' ) ) {
 		$atts['label'] = 'Contact ' . c21bs_first_name( get_queried_object_id() );
 		$href          = '#contact';
+	} elseif ( is_page( 'sell' ) ) {
+		$atts['label'] = 'Get a pricing opinion';
+		$href          = '#pricing';
 	} elseif ( is_singular( 'c21_community' ) ) {
 		$atts['label'] = 'Talk to a ' . c21bs_community_town( get_queried_object_id() ) . ' agent';
 		$href          = '#talk';
@@ -178,7 +181,7 @@ function c21bs_sc_site_footer() {
 			<?php echo c21bs_brand_img( 'realtor', 30, array( 'loading' => 'lazy' ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 			<span>Each office is independently owned and operated. Equal Housing Opportunity. REALTOR®</span>
 		</p>
-		<p>&copy; <?php echo esc_html( wp_date( 'Y' ) ); ?> Century 21 Big Sky Real Estate · <a href="<?php echo esc_url( home_url( '/privacy-policy/' ) ); ?>">Privacy Policy</a></p>
+		<p>&copy; <?php echo esc_html( wp_date( 'Y' ) ); ?> Century 21 Big Sky Real Estate · <a href="<?php echo esc_url( home_url( '/privacy-policy/' ) ); ?>">Privacy Policy</a> · <a href="<?php echo esc_url( home_url( '/photo-credits/' ) ); ?>">Photo Credits</a></p>
 	</div>
 	<?php
 	return ob_get_clean();

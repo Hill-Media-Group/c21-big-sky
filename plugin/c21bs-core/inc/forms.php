@@ -6,6 +6,9 @@
  *   realtor    -> email to office lead address, FluentCRM tag "Lead: Wants Realtor".
  *   newsletter -> FluentCRM list "Newsletter" (double opt-in when enabled).
  *
+ * Seller form (Sell page): property, type and timing.
+ *   -> email to office lead address, FluentCRM tag "Lead: Seller".
+ *
  * Agent form (embedded on each agent page): hidden field agent_id = {embed_post.ID}.
  *   -> email to that agent's lead email (falls back to office lead email), optional broker CC,
  *      FluentCRM tags "Lead: Agent Inquiry" and "Agent: {Name}".
@@ -22,6 +25,8 @@ function c21bs_handle_submission( $entry_id, $data, $form ) {
 		c21bs_handle_lead_form( $entry_id, $data );
 	} elseif ( $form_id && $form_id === (int) $s['agent_form_id'] ) {
 		c21bs_handle_agent_form( $entry_id, $data );
+	} elseif ( $form_id && $form_id === (int) $s['seller_form_id'] ) {
+		c21bs_handle_seller_form( $entry_id, $data );
 	}
 }
 
@@ -63,6 +68,25 @@ function c21bs_handle_lead_form( $entry_id, $data ) {
 	}
 }
 
+/**
+ * Seller form: always goes to the office lead address, tagged "Lead: Seller" in FluentCRM.
+ */
+function c21bs_handle_seller_form( $entry_id, $data ) {
+	$lead             = c21bs_lead_fields( $data );
+	$lead['property'] = sanitize_text_field( $data['property'] ?? '' );
+	$lead['type']     = sanitize_text_field( $data['property_type'] ?? '' );
+	$lead['timing']   = sanitize_text_field( $data['timing'] ?? '' );
+	$note             = array_filter( array(
+		$lead['property'] ? 'Property: ' . $lead['property'] : '',
+		$lead['type'] ? 'Type: ' . $lead['type'] : '',
+		$lead['timing'] ? 'Timing: ' . $lead['timing'] : '',
+		$lead['message'],
+	) );
+	c21bs_crm_upsert( array_merge( $lead, array( 'message' => implode( "\n", $note ) ) ), array( 'Source: Website', 'Lead: Seller' ), array(), false );
+	$to = c21bs_setting( 'lead_email' ) ?: get_option( 'admin_email' );
+	c21bs_send_lead_email( $to, 'New seller lead: ' . $lead['name'], $lead, $entry_id );
+}
+
 function c21bs_handle_agent_form( $entry_id, $data ) {
 	$lead     = c21bs_lead_fields( $data );
 	$agent_id = absint( $data['agent_id'] ?? 0 );
@@ -102,6 +126,9 @@ function c21bs_send_lead_email( $to, $subject, $lead, $entry_id, $cc = '' ) {
 		'Phone'          => $lead['phone'],
 		'Interested in'  => $lead['topic'],
 		'Community'      => $lead['community'],
+		'Property'       => $lead['property'] ?? '',
+		'Property type'  => $lead['type'] ?? '',
+		'Selling when'   => $lead['timing'] ?? '',
 		'Agent'          => $lead['agent'] ?? '',
 		'Requests'       => implode( ', ', $lead['interests'] ),
 		'Message'        => $lead['message'],
@@ -360,7 +387,28 @@ function c21bs_form_definitions( $communities ) {
 		'submitButton' => c21bs_ff_submit( 'Send Message' ),
 	);
 
+	$types  = array( 'Home in town', 'Home on acreage', 'Waterfront', 'Land', 'Farm or ranch', 'Cabin or recreational', 'Something else' );
+	$times  = array( 'As soon as possible', 'In the next few months', 'Later this year', 'Just want to know what it is worth' );
+	$seller = array(
+		'fields'       => array(
+			c21bs_ff_text( 1, 'full_name', 'Name', 'Your name', true ),
+			c21bs_ff_text( 2, 'email', 'Email', 'you@example.com', true, 'email' ),
+			c21bs_ff_text( 3, 'phone', 'Phone', 'Optional', false, 'tel' ),
+			c21bs_ff_text( 4, 'property', 'Property address or nearest town', 'Street address, or the road and town', true ),
+			c21bs_ff_choice( 5, 'select', 'property_type', 'What kind of property is it?', array_combine( $types, $types ) ),
+			c21bs_ff_choice( 6, 'select', 'timing', 'When are you thinking of selling?', array_combine( $times, $times ) ),
+			c21bs_ff_textarea( 7, 'message', 'Anything we should know?', 'Acreage, frontage, outbuildings, recent work, questions' ),
+			c21bs_ff_hidden( 8, 'source_url', '{embed_post.permalink}' ),
+		),
+		'submitButton' => c21bs_ff_submit( 'Ask for a pricing opinion' ),
+	);
+
 	return array(
+		'seller' => array(
+			'title'   => 'Seller: Pricing Opinion',
+			'fields'  => $seller,
+			'message' => '<p>Thank you. A local agent will contact you to set up a time to see the property.</p>',
+		),
 		'lead'  => array(
 			'title'   => 'Sitewide Contact (Realtor / Newsletter)',
 			'fields'  => $lead,
