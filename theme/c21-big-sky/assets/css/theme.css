@@ -600,3 +600,4 @@ a.c21-steps__card:hover .c21-h3 { text-decoration: underline; text-decoration-co
 /* Plain text pages, careers */
 .c21-plain-page .c21-community-guide__article { gap: 40px; }
 .c21-careers-page .wp-block-buttons { margin-top: 28px; }
+.c21-credits { margin-top: 32px; }

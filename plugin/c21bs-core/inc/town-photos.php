@@ -112,7 +112,14 @@ add_action( 'init', function () {
  */
 function c21bs_import_town_photo( $slug, $m ) {
 	$tmp = wp_tempnam( $m['name'] . '.jpg' );
-	$res = wp_safe_remote_get( $m['file'], array( 'timeout' => 180, 'stream' => true, 'filename' => $tmp, 'user-agent' => 'site-image-import/1.0' ) );
+	// The image host limits how fast files can be fetched. When it says "slow down", wait as long as it asks and try again.
+	for ( $try = 1; $try <= 5; $try++ ) {
+		$res = wp_safe_remote_get( $m['file'], array( 'timeout' => 180, 'stream' => true, 'filename' => $tmp, 'user-agent' => 'site-image-import/1.0' ) );
+		if ( 5 === $try || is_wp_error( $res ) || 429 !== (int) wp_remote_retrieve_response_code( $res ) ) {
+			break;
+		}
+		sleep( min( 300, max( 45, (int) wp_remote_retrieve_header( $res, 'retry-after' ) ) ) );
+	}
 	if ( is_wp_error( $res ) || 200 !== (int) wp_remote_retrieve_response_code( $res ) ) {
 		@unlink( $tmp ); // phpcs:ignore
 		return is_wp_error( $res ) ? $res : new WP_Error( 'c21_http', 'HTTP ' . wp_remote_retrieve_response_code( $res ) );
