@@ -730,7 +730,7 @@ class C21BS_CLI {
 			$old = $id;
 			if ( ! $id || $force ) {
 				$new = c21bs_import_town_photo( $slug, $m );
-				sleep( 15 );
+				sleep( 45 );
 				if ( is_wp_error( $new ) ) {
 					$failed[] = $slug;
 					WP_CLI::warning( "{$slug}: " . $new->get_error_message() );

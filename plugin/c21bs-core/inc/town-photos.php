@@ -118,7 +118,7 @@ function c21bs_import_town_photo( $slug, $m ) {
 		if ( 5 === $try || is_wp_error( $res ) || 429 !== (int) wp_remote_retrieve_response_code( $res ) ) {
 			break;
 		}
-		sleep( min( 300, max( 45, (int) wp_remote_retrieve_header( $res, 'retry-after' ) ) ) );
+		sleep( min( 900, 15 + max( 45, (int) wp_remote_retrieve_header( $res, 'retry-after' ) ) ) );
 	}
 	if ( is_wp_error( $res ) || 200 !== (int) wp_remote_retrieve_response_code( $res ) ) {
 		@unlink( $tmp ); // phpcs:ignore
